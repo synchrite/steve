@@ -2004,6 +2004,7 @@ function drawFloor(){
   if(g.st==='steal')R(x-6,FLOOR-14,6,4,'#c8202a');}
 
  b.translate(-GX,0);HSKIP=false;
+ if(run&&run.life&&run.life.boxes){for(let i=0;i<Math.min(run.life.boxes,8);i++){const bx=17+(i%4)*8,by=FLOOR-7-Math.floor(i/4)*7;R(bx,by,8,7,'#3a2a14');R(bx+1,by+1,6,5,'#c49a5a');R(bx+1,by+3,6,1,'#9a7238');R(bx+3,by+1,2,2,'#e8d8a8');}}
  if(run&&(run.skill||{}).statue){R(0,FLOOR-11,4,11,'#8a8e94');R(0,FLOOR-14,4,4,'#a0a4aa');R(1,FLOOR-13,1,1,'#555');R(-1,FLOOR-2,6,2,'#6a6e74');}
  if(run&&run.pzGuy){const g=run.pzGuy,x=Math.round(g.x),y=FLOOR;if((g.st==='fall'||g.st==='crawl')&&art('pizza_driver_fall',x,y)){}else if(g.st==='fall'||g.st==='crawl'){R(x-8,y-6,12,6,'#c0302a');R(x-13,y-6,5,5,'#a8744a');R(x-14,y-7,6,2,'#c0302a');R(x+4,y-4,7,2,'#2a2a40');if(g.st==='fall'&&Math.floor(g.t*6)%2){R(x-12,y-12,2,2,'#ffd25a');R(x-8,y-14,2,2,'#ffd25a');}}
   else if(!art('pizza_driver',x+4,y)){const st=Math.floor(g.t*10)%2;R(x,y-20,8,12,'#c0302a');R(x+1,y-26,6,6,'#a8744a');R(x,y-28,8,3,'#c0302a');R(x+1,y-8,2,8-st*2,'#2a2a40');R(x+5,y-8,2,6+st*2,'#2a2a40');if(g.st==='flee'){R(x-2,y-24+st,2,4,'#a8744a');R(x+8,y-25-st,2,4,'#a8744a');}}}

@@ -5,7 +5,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const G = window; let S = {};
 let R = null, scene, cam, sun, hemi, built = null, guys = new Map(), fxGroup, stormMesh, waterMesh, terrain, dropGroup, lambGroup, chestGroup;
-let tmpV = new THREE.Vector3(), wallGroup, cardTex;
+let tmpV = new THREE.Vector3(), wallGroup, cardTex, kitGroup, coasterCart;
+const KITC = { med: 0xff5a5a, shield: 0x5ab0ff, nade: 0x8ac040, heli: 0xffd25a, chute: 0xff9ae0 };
 
 function canvasTex(w, h, paint) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 function noiseTex(base, var1, n = 128) { return canvasTex(n, n, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < w * h / 3; i++) { g.fillStyle = var1[i % var1.length]; g.globalAlpha = Math.random() * .35; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2); } g.globalAlpha = 1; }); }
@@ -81,6 +82,16 @@ function buildWorld(M) {
   stormMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 260, 64, 1, true), new THREE.MeshBasicMaterial({ color: 0x9a3ad8, transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false })); built.add(stormMesh);
   fxGroup = new THREE.Group(); built.add(fxGroup); wallGroup = new THREE.Group(); built.add(wallGroup);
   cardTex = cardTex || canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#c49a5a'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 6) { g.fillStyle = 'rgba(90,60,20,.18)'; g.fillRect(x, 0, 2, h); } g.fillStyle = '#8a6a3a'; g.fillRect(0, 0, w, 3); g.fillRect(0, h - 3, w, 3); g.fillStyle = 'rgba(60,40,10,.5)'; g.font = 'bold 12px monospace'; g.fillText('THIS SIDE', 6, 28); g.fillText('UP ↑', 18, 44); });
+  // ziplines, roller coaster, arcade cabinets
+  for (const z of M.zips || []) { const a = new THREE.Vector3(z.x1, heightAt(z.x1, z.y1) + 12, z.y1), b = new THREE.Vector3(z.x2, heightAt(z.x2, z.y2) + 12, z.y2);
+    for (const p of [a, b]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(.5, .6, 12, 6), new THREE.MeshStandardMaterial({ color: 0x6a4a2a })); pole.position.set(p.x, p.y - 6, p.z); pole.castShadow = true; built.add(pole); }
+    const lg = new THREE.BufferGeometry().setFromPoints([a, b]); built.add(new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xeeeeee }))); }
+  if (M.coaster) { const c = M.coaster, gy = heightAt(c.x, c.y); const track = new THREE.Mesh(new THREE.TorusGeometry(c.r, .8, 6, 48), new THREE.MeshStandardMaterial({ color: 0xc03a3a, metalness: .4, roughness: .5 })); track.rotation.x = Math.PI / 2; track.scale.set(1, .6, 1); track.position.set(c.x, gy + 8, c.y); built.add(track);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, sp = new THREE.Mesh(new THREE.BoxGeometry(.6, 8, .6), new THREE.MeshStandardMaterial({ color: 0x7a7a80 })); sp.position.set(c.x + Math.cos(a) * c.r, gy + 4, c.y + Math.sin(a) * c.r * .6); built.add(sp); }
+    coasterCart = new THREE.Mesh(new THREE.BoxGeometry(4, 2.4, 2.6), new THREE.MeshStandardMaterial({ color: 0xffd25a })); coasterCart.castShadow = true; built.add(coasterCart); }
+  for (const a of M.arcades || []) { const m = new THREE.Mesh(new THREE.BoxGeometry(3.4, 7.5, 3), new THREE.MeshStandardMaterial({ color: 0x5a2a9a, emissive: 0x200a40 })); m.position.set(a.x, heightAt(a.x, a.y) + 3.75, a.y); m.castShadow = true; built.add(m);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.8), new THREE.MeshBasicMaterial({ color: 0x3affea })); scr.position.set(a.x, heightAt(a.x, a.y) + 5.6, a.y + 1.52); built.add(scr); }
+  kitGroup = new THREE.Group(); built.add(kitGroup);
   built.userData.match = M;
 }
 
@@ -124,7 +135,7 @@ export function render(mode, w, h, st) {
     poseGuy(g, a.x, a.y, face, true, t, { down: a.down, jump: a.me ? (M.jz || 0) * .6 + (M.fly > 0 ? 6 : 0) : 0, aim: a.me && M.firing });
     if (a.me && M.fps) g.visible = true; });
   M.enemies.forEach((e, i) => { if (e.hidden) return; const sk = e.skin || {}; const g = guyFor('en' + e.name, { body: sk.b, skin: sk.h, acc: sk.a, legs: '#2a2a30' });
-    poseGuy(g, e.x, e.y, Math.atan2(me.y - e.y, me.x - e.x), e.state === 'fight', t, { aim: e.state === 'fight' }); g.children.forEach(c => c.material && c.material.emissive && c.material.emissive.setHex(e.flash > 0 ? 0x884444 : 0)); });
+    poseGuy(g, e.x, e.y, e.goof === 'spin' ? (e.spinA || 0) : Math.atan2(me.y - e.y, me.x - e.x), e.state === 'fight', t, { aim: e.state === 'fight' && e.goof !== 'air', jump: (e.jz || 0) * 1.5 }); g.scale.y = e.duck ? .6 : 1; g.children.forEach(c => c.material && c.material.emissive && c.material.emissive.setHex(e.flash > 0 ? 0x884444 : 0)); });
   // pickups
   M.chests.forEach(ch => { if (ch.mesh) ch.mesh.visible = !ch.open; });
   while (dropGroup.children.length) dropGroup.remove(dropGroup.children[0]);
@@ -132,6 +143,10 @@ export function render(mode, w, h, st) {
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, 40, 6, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(d.w.c), transparent: true, opacity: .35, depthWrite: false })); beam.position.set(d.x, heightAt(d.x, d.y) + 20, d.y); dropGroup.add(beam); });
   while (lambGroup.children.length) lambGroup.remove(lambGroup.children[0]);
   (M.glambs || []).forEach(gl => { if (gl.taken) return; const m = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4), new THREE.MeshStandardMaterial({ color: 0xffd25a, emissive: 0x6a4a00, metalness: .8, roughness: .25 })); m.position.set(gl.x, heightAt(gl.x, gl.y) + 2 + Math.sin(t * 2 + gl.x) * .5, gl.y); m.rotation.y = t; lambGroup.add(m); });
+  // pickups and the coaster cart
+  while (kitGroup.children.length) { const c = kitGroup.children[0]; kitGroup.remove(c); c.geometry && c.geometry.dispose(); }
+  for (const k of M.kits || []) { const m = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.6, 2.2), new THREE.MeshStandardMaterial({ color: KITC[k.k] || 0xffffff, emissive: KITC[k.k] || 0xffffff, emissiveIntensity: .35 })); m.position.set(k.x, heightAt(k.x, k.y) + 1.6 + Math.sin(t * 3 + k.x) * .4, k.y); m.rotation.y = t + k.x; kitGroup.add(m); }
+  if (coasterCart && M.coaster) { const c = M.coaster; coasterCart.position.set(c.x + Math.cos(c.a) * c.r, heightAt(c.x, c.y) + 9.6, c.y + Math.sin(c.a) * c.r * .6); coasterCart.rotation.y = -c.a; coasterCart.visible = !(M.ride && M.ride.k === 'coaster'); }
   // storm
   const sto = M.storm; stormMesh.position.set(sto.cx, 100, sto.cy); stormMesh.scale.set(Math.max(1, sto.r), 1, Math.max(1, sto.r));
   // effects: shots, explosions
