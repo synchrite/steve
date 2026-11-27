@@ -618,7 +618,7 @@ function paintPhone(){
   el.innerHTML=`<div class="thread"><div class="who"><span>⭐ Skills · ${P.sp} SP</span><button onclick="closeView()">BACK</button></div><div class="log" style="padding:4px;font-size:8px">
   <div class="tx" style="padding:2px">Earn SP from jobs and wins. Shortcuts cost goodwill: push anyone too far and they stop feeding you, playing with you and doing favors.</div>
   <div class="sec">GOODWILL STRAIN</div>${['Wife','Kid','Family'].map(w=>`<div style="margin:4px 2px">${w} ${bar(P.strain[w],P.strain[w]>=75?'#e23b3b':P.strain[w]>=50?'#f0b43c':'#46c46e')} ${P.strike[w]?'<b style="color:#ff5a5a">ON STRIKE</b>':''}</div>`).join('')}
-  <div class="sec">FAVORS</div>${hasSk('guilt',1)?fb('mom','😢 Guilt Mom into a game'):''}${hasSk('guilt',2)?fb('money','💸 Ask family for $80'):''}${hasSk('guilt',3)?fb('sob','😭 Sob story for $250'):''}${hasSk('wife',1)?fb('sandwich','🥪 "Make me a sandwich"'):''}${!hasSk('guilt',1)&&!hasSk('wife',1)?'<div class="tx">Unlock Guilt Trips or Wife Demands.</div>':''}
+  <div class="sec">FAVORS</div>${hasSk('guilt',1)?fb('mom','📞 Invite Mom to a game'):''}${hasSk('guilt',2)?fb('money','💸 Ask family for $80'):''}${hasSk('guilt',3)?fb('sob','🙏 The Big Ask ($250)'):''}${hasSk('wife',1)?fb('sandwich','🥪 Lunch swap'):''}${!hasSk('guilt',1)&&!hasSk('wife',1)?'<div class="tx">Unlock Family Favors or Teamwork.</div>':''}
   ${TREE.map(b=>`<div class="sec">${b.n} ${'★'.repeat(P.sk[b.k])}${'☆'.repeat(3-P.sk[b.k])}</div>${b.t.map((d,i)=>`<div class="tx" style="padding:2px;opacity:${P.sk[b.k]>i?1:.55}">${P.sk[b.k]>i?'✔':i+1+'.'} ${d}</div>`).join('')}${P.sk[b.k]<3?`<button style="width:100%;font:inherit;font-size:8px;padding:6px;margin:2px 0" onclick="buySkill2('${b.k}')">UNLOCK TIER ${P.sk[b.k]+1} (${P.sk[b.k]+1} SP)</button>`:''}`).join('')}
   </div></div>`;return;}
  if(view&&view.type==='hustle'){const H=hustle(),rate=H.rate.toFixed(2);el.innerHTML=`<div class="thread"><div class="who"><span>💸 Hustles</span><button onclick="closeView()">BACK</button></div><div class="log" style="padding:6px;font-size:9px">
@@ -921,31 +921,33 @@ function takePizza(){if(run.pizza&&run.pizza.st==='door')run.pzGuy={x:4,st:'leav
 
 // ================= life ladder: girlfriend -> moves in (with kid) -> engaged -> married =================
 const STAGES=[
- {n:'Girlfriend',i:'💘',goal:'Be a good boyfriend. She is "just staying over a lot".',ms:[[12,'🪥 She left a toothbrush here. It is a statement.'],[28,'🗄 She has a drawer now. You lost the drawer.'],[45,'📺 She knows your gamertag. She thinks it is "cute".'],[65,'👵 Met her mom. She asked about your "career".'],[85,'🧴 Your bathroom has 14 bottles you cannot identify.']]},
- {n:'Moving In',i:'📦',goal:'Unpack the boxes. Bond with the kid. Survive the throw pillows.',ms:[[20,'🧒 Kid called you "Steve" instead of "that guy".'],[45,'🎮 Kid carried you in a match. He will not let it go.'],[70,'🛋 You can no longer sit on the couch. The pillows live there now.']]},
+ {n:'Girlfriend',i:'💘',goal:'Be a good boyfriend. She is "just staying over a lot".',ms:[[12,'🪥 She left a toothbrush here. It is a statement.'],[28,'🗄 She has a drawer now. You gave her the best one.'],[45,'📺 She knows your gamertag. She thinks it is "cute".'],[65,'👵 Met her mom. She loved hearing about your car lot.'],[85,'🧴 Your bathroom has 14 bottles you cannot identify.']]},
+ {n:'Moving In',i:'📦',goal:'Unpack the boxes. Bond with the kid. Survive the throw pillows.',ms:[[20,'🧒 Kid asked you to teach him your best trick shot.'],[45,'🎮 Kid carried you in a match. He will not let it go.'],[70,'🛋 You can no longer sit on the couch. The pillows live there now.']]},
  {n:'Engaged',i:'💍',goal:'Plan the wedding. Have opinions about napkins.',ms:[[25,'🎂 Cake tasting. You voted for "pizza cake". Vetoed.'],[50,'🪑 Seating chart. Uncle Dan cannot sit near the DJ.'],[75,'🎶 First dance song chosen. It is not the Couch Crown music.']]},
- {n:'Married',i:'💒',goal:'Happily ever after. She unlocks Wife Demands. You unlock "honey-do lists".',ms:[]}];
-const BOXES=["Her 41 throw pillows","A kid. Wait, she mentioned the kid. Twice.","Candles that smell like 'Cozy Autumn Linen'","A Live Laugh Love sign. It goes over your TV.","Her ex's old Xbox. It is better than yours.","A cat-shaped lamp (there is no cat)","The kid's 600 Pokemon cards. Do NOT touch the shiny one.","Decorative towels you are not allowed to use"];
-function life(){if(!run.life){run.life={st:0,love:0,ms:0,boxes:0,ring:null,log:[]};run.kidAway=true;}return run.life;}
+ {n:'Married',i:'💒',goal:'Happily ever after. Teamwork skills unlock. So do matching mugs.',ms:[]}];
+const BOXES=["Her 41 throw pillows","The kid's gear. He already picked the top bunk.","Candles that smell like 'Cozy Autumn Linen'","A Live Laugh Love sign. It goes over your TV.","Her old console. Two-player nights unlocked!","A cat-shaped lamp (there is no cat)","The kid's 600 Pokemon cards. Do NOT touch the shiny one.","Decorative towels you are not allowed to use"];
+function life(){if(!run.life){let sv=null;try{sv=JSON.parse(localStorage.getItem('steveStory')||'null');}catch(e){}run.life=sv&&sv.life?sv.life:{st:0,love:0,ms:0,boxes:0,ring:null,log:[]};run.kidAway=run.life.st<1;if(sv&&sv.sk&&!run._skLoaded){run._skLoaded=1;const P=prog();Object.assign(P.sk,sv.sk);P.sp=Math.max(P.sp,sv.sp||0);}}return run.life;}
+function saveStory(){if(!run||!run.life)return;try{localStorage.setItem('steveStory',JSON.stringify({life:run.life,sk:prog().sk,sp:prog().sp}));}catch(e){}}
+setInterval(saveStory,5000);
 const PN=()=>STAGES[life().st].n==='Moving In'?'Girlfriend':['Girlfriend','Girlfriend','Fiancée','Wife'][life().st];
 function partnerName(t){if(!run||!run.life||run.life.st>=3||typeof t!=='string')return t;const n=PN();return t.replace(/\bWife\b/g,n).replace(/\bwife\b/g,n.toLowerCase()).replace(/\bWIFE\b/g,n.toUpperCase());}
 function love(n){const L=life();if(L.st>=3||n<=0)return;L.love=Math.min(100,L.love+n);const S=STAGES[L.st];
  while(L.ms<S.ms.length&&L.love>=S.ms[L.ms][0]){const m=S.ms[L.ms][1];L.log.push(m);L.ms++;toast('💕 '+m,'#ff9ac0');jingle(1);}
- if(L.love>=100&&L.st===0&&!L.asked){L.asked=true;later(3,()=>text({icon:'❤️',from:'Wife',fam:true,urgent:true,msg:"so... my lease is up. what if me and the kid just... moved in? 👉👈",replies:[['YES. absolutely. yes',1],['wait you have a kid?',0],['let me finish this match',-1]],onReply:v=>{if(v<0){addMood(-10);toast('She is moving in anyway. You agreed. Apparently.','#ffb060');}moveIn(v);}}));}
+ if(L.love>=100&&L.st===0&&!L.asked){L.asked=true;later(3,()=>text({icon:'❤️',from:'Wife',fam:true,urgent:true,msg:"so... my lease is up. what if me and the kid just... moved in? 👉👈",replies:[['YES. absolutely. yes',1],['and the kid gets the big room!',0],['YES! right after this match',-1]],onReply:v=>{if(v<0){addMood(-10);toast('She laughed: "Finish your match, then help me with boxes."','#ff9ac0');}moveIn(v);}}));}
  if(L.love>=100&&L.st===1&&!L.boxes&&!L.ringHint){L.ringHint=true;toast('💍 You should probably buy a ring. The phone LIFE page has some... options.','#ffd25a');}
  if(L.love>=100&&L.st===2)wedding();phoneDirty=true;}
 function stageUp(){const L=life();L.st++;L.love=0;L.ms=0;L.asked=false;prog().sp+=2;toast(`${STAGES[L.st].i} NEW LIFE STAGE: ${STAGES[L.st].n.toUpperCase()} · +2 SKILL POINTS`,'#ff9ac0');jingle(3);phoneDirty=true;}
 function moveIn(v){const L=life();if(L.st)return;stageUp();L.boxes=BOXES.length;run.kidAway=false;run.kid.x=SPOT.door+8;run.kid.tx=90;
- toast(v===0?'🧒 Yes. She has a kid. You have met him. Four times.':'🚚 A U-Haul backs into the lot. It hits a car.','#ffd25a');rel('Kid',10);if(v===0)addMood(-4);}
+ toast(v===0?'🧒 The kid is thrilled. He already called dibs on player two.':'🚚 A U-Haul backs into the lot. It hits a car.','#ffd25a');rel('Kid',10);if(v===0)addMood(-4);}
 window.unpack=()=>{const L=life();if(!L.boxes)return;walkTo('door',()=>{const b=BOXES[BOXES.length-L.boxes];L.boxes--;addFun(2);love(6);toast('📦 Unpacked: '+b,'#e0c080');if(!L.boxes)toast('📦 All unpacked! It is OUR house now. She rearranged your setup.','#7fe0a0');phoneDirty=true;renderPhone();});};
 window.buyRing=k=>{const L=life();if(L.st!==1||L.ring)return;const c=k==='pop'?2:k==='real'?400:120;if(run.cash<c)return toast('Not enough cash','#ff7070');run.cash-=c;L.ring=k;
- toast({pop:'🍭 Bought a Ring Pop. Cherry. Bold move.',real:'💎 Bought a real ring. Your bank account is crying.',pawn:'🪙 Bought a ring at the pawn shop. It came with a "story".'}[k],'#ffd25a');renderPhone();};
+ toast({pop:'🍭 Bought a Ring Pop. Cherry. Bold move.',real:'💎 Bought a real ring. Your bank account is crying.',pawn:'🪙 Found a vintage ring with a story.'}[k],'#ffd25a');renderPhone();};
 window.propose=()=>{const L=life();if(L.st!==1||!L.ring)return;if(L.love<70)return toast('She is in the middle of a show. Maybe build up to it. (Love 70+)','#ffb060');
  const mid=inMatch()&&!run.afk;walkTo('kitchen',()=>{const k=L.ring;
-  const line=mid?'"Did you just propose... while respawning?" ...yes. YES. Pause it though.':k==='pop'?'"...is this a Ring Pop?" ...yes. But you are buying a real one. And I am eating this.':k==='pawn'?'"Why does it say TO BRENDA?" ...yes. We are getting that engraving fixed.':'"Oh my gosh. OH MY GOSH. YES!"';
+  const line=mid?'"Did you just propose mid-match? That is the most you thing ever." ...YES!':k==='pop'?'"A Ring Pop? That is SO you." ...yes! Cherry is my favorite.':k==='pawn'?'"A vintage ring with a story? I love it." ...YES!':'"Oh my gosh. OH MY GOSH. YES!"';
   toast('💍 '+line,'#ff9ac0');if(mid)addMood(-5);else addMood(20);if(k==='real')rel('Wife',10);rel('Kid',5);toast('🧒 Kid: "Does this mean I get two Christmases?"','#ffd25a');stageUp();renderPhone();});};
 function wedding(){const L=life();if(L.st!==2||L.wed)return;L.wed=true;later(4,()=>{stageUp();addCash(200,'Wedding gifts (mostly cash, one air fryer)');addMood(30);rel('Wife',15);rel('Mom',10);
- toast('💒 You are MARRIED! The DJ played the Couch Crown music anyway. Uncle Dan cried.','#ff9ac0');toast('💍 Wife Demands skills unlocked','#7fe0a0');});}
+ toast('💒 You are MARRIED! The DJ played the Couch Crown music anyway. Uncle Dan cried.','#ff9ac0');toast('💍 Teamwork skills unlocked','#7fe0a0');});}
 function lifeTick(dt){const L=life();if(L.st>=3)return;
  if(L.st===0){run.kid.x=-400;run.kid.tx=-400;run.kid.job=null;}
  if(run.wife.mood>60&&!onStrike('Wife'))love(dt*(inMatch()&&!run.afk?.02:.12));}
@@ -957,20 +959,20 @@ function lifeHTML(){const L=life(),S=STAGES[L.st],b=(t,f,c)=>`<button style="wid
  ${L.st===1&&!L.ring?`<div class="sec">RING SHOPPING</div>${b('🍭 Ring Pop ($2)',"buyRing('pop')")}${b('🪙 Pawn shop ring ($120)',"buyRing('pawn')")}${b('💎 Real ring ($400)',"buyRing('real')",'#3a5a9a')}`:''}
  ${L.st===1&&L.ring?b('💍 PROPOSE '+(L.love<70?'(needs love 70)':''),'propose()','#b0306a'):''}
  ${L.st===2?'<div class="tx">Wedding happens when the planning bar fills.</div>':''}
- <div class="sec">SCRAPBOOK</div>${L.log.length?L.log.map(m=>`<div class="tx" style="padding:2px">${m}</div>`).join(''):'<div class="tx">Nothing yet. Go be charming.</div>'}</div></div>`;}
+ <div class="sec">SCRAPBOOK</div><button style="font:inherit;font-size:9px;margin:2px 0 6px;background:#3a2030;color:#fff;border:2px solid #000;padding:4px 8px" onclick="if(confirm('Start the relationship story over?')){localStorage.removeItem('steveStory');run.life=null;life();renderPhone();}">↺ START STORY OVER</button>${L.log.length?L.log.map(m=>`<div class="tx" style="padding:2px">${m}</div>`).join(''):'<div class="tx">Nothing yet. Go be charming.</div>'}</div></div>`;}
 
 // ================= progression: skills, strain, bills =================
 const TREE=[
- {k:'ai',n:'🤖 AI',t:['Auto-Reply: AI answers a text for you now and then. Family can tell (-rel).','AI Car Listings: sells cars online, a little cash every minute.','AI Voice Clone: declines calls for you. They know it is not you.']},
+ {k:'ai',n:'🤖 AI',t:['Auto-Reply: AI answers a text for you now and then. Family can tell (-rel).','AI Car Listings: sells cars online, a little cash every minute.','AI Voice Assistant: politely takes calls for you. Family still prefers the real you.']},
  {k:'bot',n:'🦾 Robots',t:['Lot Roomba: keeps the lot tidy.','Repair Robot: works the job board.','Butler Robot: signs packages, minds the stove, answers texts.']},
- {k:'kid',n:'🧒 Child Labor',t:['Kid can take any job on the board.','Kid signs for packages at the door.','Kid washes cars for cash. Every shift strains them.']},
- {k:'guilt',n:'😢 Guilt Trips',t:['Guilt Mom into playing (favor below).','Ask family for money (favor below).','The Sob Story: big money, big damage.']},
- {k:'wife',n:'💍 Wife Demands',t:['"Make me a sandwich" (favor below).','She helps with jobs even when annoyed.','She deals with customers for you.']}];
+ {k:'kid',n:'🧒 Team Kid',t:['Kid helps out on the job board (he loves the tools).','Kid signs for packages at the door.','Kid runs a car-wash stand for his allowance. He needs breaks.']},
+ {k:'guilt',n:'📞 Family Favors',t:['Invite Mom to play (she loves it).','Ask family for a little help with bills.','The Big Ask: family chips in big. Use sparingly.']},
+ {k:'wife',n:'💍 Teamwork',t:['Lunch swap: she makes sandwiches, you do the dishes.','She jumps in on jobs when you are slammed.','She charms customers. Sales go up.']}];
 function prog(){if(!run.prog)run.prog={sp:2,sk:{ai:0,bot:0,kid:0,guilt:0,wife:0},strain:{Wife:0,Kid:0,Family:0},strike:{},billT:320,debt:0,netOff:false,aiT:40,cashT:60};return run.prog;}
 const hasSk=(k,n)=>prog().sk[k]>=n;
 const onStrike=w=>!!prog().strike[w];
-function strain(w,n){const P=prog();P.strain[w]=clamp(P.strain[w]+n,0,100);if(P.strain[w]>=75&&!P.strike[w]){P.strike[w]=true;toast({Wife:'💍 Your wife is DONE. No food, no games, no favors.',Kid:'🧒 The kid quits. No chores, no gaming together.',Family:'📵 Family stops answering. No money, no games.'}[w],'#ff5a5a');if(w==='Wife')addMood(-15);}
- else if(n>0&&P.strain[w]>=50)toast({Wife:'Wife: "You are pushing it."',Kid:'Kid: "This is so unfair."',Family:'Mom: "We\'re not a bank, honey."'}[w],'#ffb060');phoneDirty=true;}
+function strain(w,n){const P=prog();P.strain[w]=clamp(P.strain[w]+n,0,100);if(P.strain[w]>=75&&!P.strike[w]){P.strike[w]=true;toast({Wife:'💍 She needs some together time. Favors are paused for a bit.',Kid:'🧒 The kid needs a break. No chores for a while.',Family:'📵 Family is busy for a bit. Try again later.'}[w],'#ff5a5a');if(w==='Wife')addMood(-15);}
+ else if(n>0&&P.strain[w]>=50)toast({Wife:'Wife: "Let\'s hang out soon, ok?"',Kid:'Kid: "Can we play together later?"',Family:'Mom: "Call me sometime too, sweetie!"'}[w],'#ffb060');phoneDirty=true;}
 function billAmt(){const P=prog();return 45+P.sk.ai*15+P.sk.bot*12+(run.up.assistant?20:0);}
 function bills(){coach('bills');const P=prog(),amt=billAmt()+P.debt;if(run.cash>=amt){run.cash-=amt;P.debt=0;if(P.netOff){P.netOff=false;toast('📶 Internet is back on','#7fe0a0');}toast(`🧾 Paid bills: -$${amt} (internet, power, subscriptions)`,'#cfd3dd');}
  else{P.debt=amt;P.netOff=true;toast(`🧾 Can't pay $${amt}. INTERNET SHUT OFF. Sell cars, do jobs.`,'#ff5a5a');beep(150,.4,'sawtooth',.05);}phoneDirty=true;}
@@ -987,14 +989,14 @@ function progTick(dt){const P=prog();life();if(on('girl'))lifeTick(dt);else if(r
   if(P.sk.kid>=3&&!onStrike('Kid')){addCash(20,'Kid washed a car');strain('Kid',7);}
   if(P.sk.wife>=3&&!onStrike('Wife')){addCash(40,'Wife handled a customer');strain('Wife',8);}}
  if(P.sk.kid>=2&&run.door&&!onStrike('Kid')&&!run.kid.job){const d=run.door;clearUrgent(d.it);run.door=null;if(d.pk){const i=run.pending.indexOf(d.pk);if(i>=0)run.pending.splice(i,1);applyUp(d.pk);}else addLot(2);toast('🧒 Kid signed for the package','#ffd25a');strain('Kid',6);}}
-window.buySkill2=k=>{const P=prog(),lv=P.sk[k];if(lv>=3)return;if(k==='kid'&&life().st<1)return toast('You do not have a kid. Yet. (Life stage: Moving In)','#ffb060');if(k==='wife'&&life().st<3)return toast('Wife Demands? You are not even married. Bold. (Life stage: Married)','#ffb060');const cost=lv+1;if(P.sp<cost)return toast('Not enough skill points','#ff7070');P.sp-=cost;P.sk[k]++;jingle(2);
+window.buySkill2=k=>{const P=prog(),lv=P.sk[k];if(lv>=3)return;if(k==='kid'&&life().st<1)return toast('You do not have a kid. Yet. (Life stage: Moving In)','#ffb060');if(k==='wife'&&life().st<3)return toast('Teamwork unlocks after the wedding! (Life stage: Married)','#ffb060');const cost=lv+1;if(P.sp<cost)return toast('Not enough skill points','#ff7070');P.sp-=cost;P.sk[k]++;jingle(2);
  if(k==='bot'&&P.sk.bot===2)run.up.repairbot=1;if(k==='bot'&&P.sk.bot===3)run.up.assistant=1;toast('Skill: '+TREE.find(b=>b.k===k).t[lv].split(':')[0],'#7fe0a0');renderPhone();};
 window.favor=f=>{const P=prog();
- if(f==='mom'){if(onStrike('Family'))return toast('Mom left you on read.','#ff7070');joinParty('Mom');rel('Mom',-3);strain('Family',10);toast('Mom: "Fine, ONE game. You never call."','#c99ae8');}
- if(f==='money'||f==='sob'){if(onStrike('Family'))return toast('Nobody in the family will answer.','#ff7070');const big=f==='sob',who=pick(['Mom','Dad','Brother','Sister']),amt=big?250:80;
-  if(Math.random()<P.strain.Family/120){strain('Family',10);rel(who,-5);return toast(`${who}: "No. Get a real job."`,'#ff7070');}
-  addCash(amt,`${who} sent money`);rel(who,big?-15:-8);strain('Family',big?35:20);toast(big?`${who}: "...ok. Please don't tell anyone."`:`${who}: "This better not be for that game."`,'#ffb060');}
- if(f==='sandwich'){if(onStrike('Wife'))return toast('Wife: "Make it yourself."','#ff7070');addFun(15,'Sandwich');addMood(-6);strain('Wife',15);rel('Wife',-3);toast('🥪 Wife: "Here. Your sandwich. Your Majesty."','#ff9ac0');}
+ if(f==='mom'){if(onStrike('Family'))return toast('Mom is at her book club. Later!','#c99ae8');joinParty('Mom');rel('Mom',2);strain('Family',4);toast('Mom: "A game with my son? Be right there!"','#c99ae8');}
+ if(f==='money'||f==='sob'){if(onStrike('Family'))return toast('Family is busy right now. Try later!','#c99ae8');const big=f==='sob',who=pick(['Mom','Dad','Brother','Sister']),amt=big?250:80;
+  if(Math.random()<P.strain.Family/120){strain('Family',10);rel(who,-5);return toast(`${who}: "Not this time, sweetie. Proud of you though!"`,'#c99ae8');}
+  addCash(amt,`${who} sent money`);rel(who,big?-15:-8);strain('Family',big?35:20);toast(big?`${who}: "Of course. That's what family is for."`:`${who}: "Here you go! Love you."`,'#ffb060');}
+ if(f==='sandwich'){if(onStrike('Wife'))return toast('Wife: "Rain check, babe!"','#ff9ac0');addFun(15,'Sandwich');addMood(2);strain('Wife',6);toast('🥪 Wife: "Turkey and swiss. Dishes are yours, champ."','#ff9ac0');}
  renderPhone();};
 const DOGNEEDS=[['out','🚪 Simba is scratching at the door. She needs to go out.'],['in','🐕 Simba is barking outside. Let her back in.'],['food','🥣 Simba is staring at her empty bowl. Dinner time.'],['snack','🦴 Simba is doing her best sit. She wants a treat (cookies count).'],['toy','🧸 Simba drops the lamb at your feet. Throw it!']];
 function dogTick(dt){if(!on('dog'))return;if(run.dog&&!run.dog.need&&(run.door||run.gate||run.noise||run.burglars))return;if(run.clock<200)return;const d=run.dog||(run.dog={i:0,t:rnd(20,40),need:null,wait:0,happy:60});
@@ -1043,7 +1045,7 @@ const FEATS=[
  {k:'dog',at:2,t:'🐕 Simba has needs',d:'Simba has a routine: out, in, dinner, a treat, her toy. A bubble shows what she wants.<br><br>Walk Steve over with <b>A/D</b> and press <b>E</b>, or click the spot. Steve also needs the bathroom sometimes. Do it between matches.'},
  {k:'door',at:3,t:'🚪 Shop + Doorbell',d:'<b>SHOP</b> and <b>💎 ITEMS</b> are open between matches. Upgrades get delivered.<br><br>When it rings, someone has to answer the door. Getting up mid-match costs a squad heart. Breaks are free.'},
  {k:'multi',at:4,t:'🧠 Multitasking',d:'Steve plays much better with the phone open now (75% instead of 50%).<br><br>The close-up camera is back too.'},
- {k:'girl',at:5,t:'💘 Your girlfriend',d:'She is "just staying over a lot." Her mood drops while you game and rises when you do things.<br><br>Happy: cookies. Really unhappy: the power mysteriously goes out.<br>The <b>LIFE</b> page on the phone shows where this is going. 👀'},
+ {k:'girl',at:5,t:'💘 Your girlfriend',d:'She is "just staying over a lot." Her mood drops while you game and rises when you do things.<br><br>Happy: cookies. If she misses you too long, she plans a surprise movie night (TV off for a bit).<br>The <b>LIFE</b> page on the phone shows where this is going. 👀'},
  {k:'lot',at:6,t:'🚗 The car lot',d:'Buyers honk at the gate. Sell them a car or the <b>LOT</b> meter drops.<br><br>The job board in the garage pays skill points. Spend them in <b>SKILLS</b> on the phone.'},
  {k:'bills',at:7,t:'🧾 Bills + Pizza',d:'Bills arrive every few minutes. No money, no internet, no Couch Royale.<br><br>Reward yourself: <b>🍕 ORDER</b> pizza on the phone. It really shows up at the door.'},
  {k:'clients',at:8,t:'💼 Clients',d:'Customers text about cars and odd services (knives, leatherwork...). They wait politely until the match ends.<br><br>Fast, correct replies pay a bonus.'},
@@ -1154,7 +1156,7 @@ function nightTick(before,dt){
 function snackRun(){if(run.bath||run.task)return;if(!walkTo('stove',()=>{const drink=Math.random()<.5;const it=drink?pick(['a soda','an iced coffee','a sports drink','a big glass of water']):pick(['chips','a slice of leftover pizza','a cookie','string cheese']);
   run.buffs=run.buffs.filter(b=>b.k!=='snack');run.buffs.push({k:'snack',name:drink?'Drink':'Snack',t:40});addFun(6,'Grabbed '+it);run.flow=Math.min(100,run.flow+10);jingle(1);run.bladder+=drink?35:10;say(pick(['ahh','perfect','ok NOW I can play','refueled']),2);if(inMatch())sendHome();}))return;}
 function needsTick(dt){if(!on('dog')&&!run.bath){run.bladder=0;return;}run.bladder+=dt*(run.buffs.some(b=>b.k==='snack')?.18:.08);
- if(run.bath){run.bath.t-=dt;if(run.bath.t<=0){run.bath=null;run.bladder=0;run.steve.x=SPOT.couch;run.afk=false;toast('Steve is back. Washed his hands. Probably.','#9aa0b0');}return;}
+ if(run.bath){run.bath.t-=dt;if(run.bath.t<=0){run.bath=null;run.bladder=0;run.steve.x=SPOT.couch;run.afk=false;toast('Steve is back. Hands washed, ready to go.','#9aa0b0');}return;}
  const okNow=!run.task&&!view&&!(run.call&&run.call.live)&&run.steve.target==null;
  if(okNow&&(run.bladder>100&&(run.phase==='lobby'||(inMatch()&&M.phase!=='play'))||run.bladder>150)){
   if(inMatch()&&!run.afk)feed('Steve: brb, bathroom','#9aa0b0');run.bath={t:rnd(7,11)};run.afk=inMatch();toast('🚽 Steve went to the bathroom','#9aa0b0');beep(300,.08,'sine');}}
@@ -1236,8 +1238,8 @@ const SCHED=[
  {k:'packages',label:'Deliveries: leave at the door',who:'Parts supplier',msg:'Signature required on deliveries?',replies:[['leave it at the door',1],['k',1],['no signature needed',1]]},
  {k:'mike',label:"Send leftover jobs to Mike's ($60 ea)",who:"Mike's Auto",msg:"Want us to take the rest of today's jobs? $60 each.",replies:[['yes please',1],['k',1],['go ahead thanks mike',1]]},
 ];
-function askWife(job){const w=run.wife;if(onStrike('Wife'))return toast('Wife: "No. Do it yourself."','#ff9ac0');if(w.mood<55&&!hasSk('wife',2)){toast('"Ask me again when you\'ve done something yourself."','#ff9ac0');return;}if(w.job)return toast('She is already helping','#ff9ac0');strain('Wife',w.mood<55?18:8);
- job.who='wife';w.job={job,t:24};w.st='walk';w.tx=SPOT.lift-14;addMood(-10);toast('Wife: "Fine. You owe me."','#ff9ac0');}
+function askWife(job){const w=run.wife;if(onStrike('Wife'))return toast('Wife: "Can\'t right now, babe!"','#ff9ac0');if(w.mood<55&&!hasSk('wife',2)){toast('"Ask me again when you\'ve done something yourself."','#ff9ac0');return;}if(w.job)return toast('She is already helping','#ff9ac0');strain('Wife',w.mood<55?18:8);
+ job.who='wife';w.job={job,t:24};w.st='walk';w.tx=SPOT.lift-14;addMood(-10);toast('Wife: "On it! Teamwork!"','#ff9ac0');}
 function hireOut(job){job.who='mike';view={type:'thread',openT:performance.now(),item:{icon:'🛠️',from:"Mike's Auto",msg:`Can you take the ${job.car}? ${job.label.split(':')[0]}.`,replies:[['can you take it',1],['can you take it today',1],['k',0]],react:()=>pick(['yep bring it by','on it, done by 5','sure thing'])},typed:[],hint:['can','you','take','it','today'],log:[{who:'me',t:'(new message to Mike)'}],stage:'compose',at:0,after:()=>later(14,()=>{job.done=true;job.who=null;addCash(job.pay,"Mike's: "+job.label.split(':')[0]);addLot(3);toast(`🛠️ Mike's finished the ${job.car}`,'#7fe0a0');})};phoneDirty=true;setPhone(true);}
 function askKid(job){const k=run.kid;if(run.kidAway)return toast('What kid? (He moves in later)','#ffb060');if(onStrike('Kid'))return toast('Kid: "No way. I quit."','#ffd25a');if(k.job)return toast('Kid is busy','#ffd25a');strain('Kid',12);job.who='kid';k.job={job,t:30};k.st='walk';k.tx=SPOT.lift-4;toast('Kid: "Do I get bux?"','#ffd25a');}
 
@@ -1307,8 +1309,8 @@ function familyUpdate(dt){
 }
 function powerOut(){
  run.power=false;M.ended=true;M.win=false;M.place=M.players;M.power=true;M.endT=2.5;
- beep(90,.6,'sawtooth',.06);toast('*click* ...the power went out.','#ff7070');
- text({icon:'❤️',from:'Wife',fam:true,msg:'Oops, the power went out 🙃 Weird. Maybe it comes back when your chores are done.',replies:[['k',-1],['very funny babe',0],['on it',1]],onReply:v=>addMood(v>0?3:0)});
+ beep(90,.6,'sawtooth',.06);toast('🍿 Surprise movie night! She paused the TV for some family time.','#ff9ac0');
+ text({icon:'❤️',from:'Wife',fam:true,msg:'Movie night! 🍿 TV comes back after we hang out a bit. Board jobs and texts help too 💕',replies:[['k',-1],['very funny babe',0],['on it',1]],onReply:v=>addMood(v>0?3:0)});
 }
 function tryPower(){
  const left=run.board.filter(j=>!j.done).length,due=run.inbox.filter(x=>x.due!=null&&!x.urgent).length;
@@ -1670,7 +1672,7 @@ function drawExtras(P,t){
  if(M.coaster){const c=M.coaster,p=P(c);b.strokeStyle='#c03a3a';b.lineWidth=2;b.beginPath();b.ellipse(p.x,p.y,c.r,c.r*.6,0,0,7);b.stroke();b.lineWidth=1;for(let i=0;i<8;i++){const a=i/8*6.28;R(p.x+Math.cos(a)*c.r-1,p.y+Math.sin(a)*c.r*.6,2,4,'#7a7a80');}
   if(!(M.ride&&M.ride.k==='coaster')){const q={x:p.x+Math.cos(c.a)*c.r,y:p.y+Math.sin(c.a)*c.r*.6};R(q.x-3,q.y-3,6,4,'#ffd25a');}}
  (M.arcades||[]).forEach(a=>{const p=P(a);R(p.x-3,p.y-7,7,9,a.used?'#3a2a50':'#5a2a9a');R(p.x-2,p.y-6,5,3,Math.floor(t*4)%2?'#3affea':'#ff5ae0');R(p.x-2,p.y-1,1,1,'#ff3a3a');R(p.x+1,p.y-1,1,1,'#ffd25a');});
- (M.kits||[]).forEach(k=>{const p=P(k),K=KITS[k.k],bob=Math.round(Math.sin(t*3+k.x)*1);R(p.x-3,p.y-3+bob,7,6,'#111');R(p.x-2,p.y-2+bob,5,4,K.c);if(k.k==='med'){R(p.x,p.y-2+bob,1,4,'#fff');R(p.x-2,p.y-1+bob,5,1,'#fff');}});}
+ (M.kits||[]).forEach(k=>{const p=P(k),K=KITS[k.k],bob=Math.round(Math.sin(t*3+k.x)*1);R(p.x-5,p.y-5+bob,11,10,'#111');R(p.x-4,p.y-4+bob,9,8,K.c);R(p.x-4,p.y-4+bob,9,1,'#fff8');if(k.k==='med'){R(p.x-1,p.y-3+bob,2,6,'#fff');R(p.x-3,p.y-1+bob,6,2,'#fff');}else if(k.k==='shield'){R(p.x-2,p.y-2+bob,4,4,'#d8f0ff');}else if(k.k==='nade'){R(p.x-2,p.y-2+bob,4,4,'#2a4a10');R(p.x,p.y-4+bob,1,2,'#ddd');}else if(k.k==='heli'){R(p.x-4,p.y-6+bob,9,1,'#222');}else{R(p.x-1,p.y-3+bob,2,2,'#fff');R(p.x-3,p.y-1+bob,6,2,'#fff');}if(Math.floor(t*4+k.x)%5==0)R(p.x+4,p.y-6+bob,1,1,'#fff');});}
 function drawMini(){const m=M.mini;if(!m)return;const x0=TX+TW/2-70,y0=TY+TH/2-30,w=140,h=60;R(x0-3,y0-14,w+6,h+20,'#000');R(x0-2,y0-13,w+4,h+18,'#1a1d28');
  if(m.k==='fish'){b.fillStyle='#fff';b.font='8px "Press Start 2P",monospace';b.textAlign='center';b.fillText('FISHING! CLICK IN THE GREEN',x0+w/2,y0-5);R(x0+8,y0+24,w-16,12,'#24486a');R(x0+8+(m.zone-.09)*(w-16),y0+24,.18*(w-16),12,'#46c46e');R(x0+8+m.pos*(w-16)-1,y0+20,3,20,'#ffd25a');R(x0+8,y0+44,(w-16)*m.t/m.T,3,'#9aa0b0');}
  if(m.k==='arcade'){b.fillStyle='#fff';b.font='8px "Press Start 2P",monospace';b.textAlign='center';b.fillText(`ARCADE: CLICK THE TARGETS · ${m.score}`,x0+w/2,y0-5);R(x0,y0,w,h,'#0a0a18');m.tg.forEach(q=>{const x=x0+q.x*w,y=y0+q.y*h;R(x-5,y-5,10,10,'#ff3a3a');R(x-3,y-3,6,6,'#fff');R(x-1,y-1,2,2,'#ff3a3a');});R(x0,y0+h-3,w*m.t/m.T,3,'#3affea');}
@@ -1682,7 +1684,7 @@ function endMatch(win,why){
  M.ended=true;M.win=win;M.place=win?1:Math.max(2,M.players);M.endT=3;M.view3d=null;
  if(win){run.wins++;prog().sp++;streamTip('VICTORY',40);if(hustle().carry){hustle().carry=false;addCash(60,'Carried the kid to a win');}if(!M.gotUp)qp('noGetUp');king(7);addBux(250,'COUCH CROWN');addFun(22,'VICTORY');addMood(-4);M.confetti=Array.from({length:70},()=>({x:rnd(0,TW),y:rnd(-TH,0),v:rnd(20,50),c:pick(['#ffd25a','#ff5a7a','#5ab0ff','#7fe0a0'])}));[660,880,1320].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*120));}
  else if(M.place<=5){addFun(4,'Top 5');addBux(60,'top 5');}
- if(!win&&hustle().carry){hustle().carry=false;toast('The dad wants a refund. No win, no pay.','#ff7070');}else{addFun(-5,'Early exit');if(M.place>20)crownDip(2,'Out early');}}
+ if(!win&&hustle().carry){hustle().carry=false;toast('No win this time. The dad still says thanks for the help.','#ff7070');}else{addFun(-5,'Early exit');if(M.place>20)crownDip(2,'Out early');}}
 function startLobby(){
  run.phase='lobby';run.lobbyT=60;run.afk=false;run.partyWait=0;run.partyWarned=false;const won=M.win,place=M.place,k=M.kills,pw=M.power,bst=M.best||{};
  if(!pw)run.recap={win:won,place,kills:k,crown:Math.round((run.king-(run.k0||run.king))*10)/10,best:bst.smash>=2?`Smashed ${bst.smash} buildings`:bst.snipe?`Sniped ${bst.snipe}`:bst.kill>=3?`${bst.kill}-kill game`:bst.tree?'Flew into a tree (iconic)':M.fished?`Fished ${M.fished} time${M.fished>1?'s':''}`:k?'Got on the board':'Survived the bus ride',life:9};M=lobbyScene();
@@ -2596,6 +2598,7 @@ function drawHUD(){
  if(run.tvMsg){const tm=run.tvMsg,str=`📺 MESSAGE FROM ${tm.from.toUpperCase()}: ${tm.t}`;ctx.font=`8px ${FONT}`;const w=ctx.measureText(str).width+20;ctx.fillStyle='rgba(10,20,40,.9)';ctx.fillRect(L+W2/2-w/2,T+H2-46,w,22);ctx.strokeStyle='#5ab0ff';ctx.strokeRect(L+W2/2-w/2,T+H2-46,w,22);txt(str,L+W2/2,T+H2-30,'#cfe9ff',8,'center');}
  const my=(TY+TH+7)*SC;{const g=ctx.createLinearGradient(0,my-4,0,my+30);g.addColorStop(0,'#3a3530');g.addColorStop(.5,'#1e1b18');g.addColorStop(1,'#2c2824');ctx.fillStyle=g;ctx.fillRect(0,my-4,cv.width,34);ctx.fillStyle='#8a7a5a';ctx.fillRect(0,my-4,cv.width,1);ctx.fillStyle='#050807';ctx.fillRect(2,my-1,446,28);}
  hits.push({x:0,y:my-4,w:450,h:34,fn:openDeck});
+ {let st='';if(inMatch()&&M&&M.phase){st=M.phase==='bus'?'🚌 ON THE BUS · press SPACE to jump':M.phase==='glide'?'🪂 GLIDING IN · WASD to steer':`${(M.mode||'solo').toUpperCase()} · 👤 ${M.players} LEFT · ☠ ${M.kills} ELIMS`;}else st=`🛋 PREP · ${run.party.length?'party: '+run.party.join(', '):'solo'}`;txt(st,14,my+19,'#cfe9ff',8);}
  {const kx=(TX+60)*SC,kw=(TW-120)*SC,ky=TY*SC-14;ctx.fillStyle='#000';ctx.fillRect(kx-2,ky-2,kw+4,10);ctx.fillStyle='#3a2a10';ctx.fillRect(kx,ky,kw,6);ctx.fillStyle=run.king>=100?'#fff':'#ffc23a';ctx.fillRect(kx,ky,kw*run.king/100,6);txt(`👑 KING OF THE COUCH ${Math.floor(run.king)}%`,kx+kw/2,ky+16,'#ffd25a',7,'center');}
 
  if(inMatch()){if(run.afk||run.steve.x!==SPOT.couch)btn('BACK TO GAME',580,my+1,170,22,'#2f8f50',()=>{if(run.task)return toast('Finish the job first','#ff8b8b');boardOpen=false;sendHome();});
@@ -2839,14 +2842,14 @@ function kingWin(){mode='over';saveBest();show(`<h2>👑 KING OF THE COUCH</h2><
 function dayOver(){mode='over';const left=run.board.filter(j=>!j.done).length;saveBest();
  show(`<h2>DINNER'S READY</h2><p>It's 7:30. ${run.wife.mood>50?'Your wife made your favorite.':'Your wife made... dinner.'}${left?` ${left} board jobs wait for tomorrow.`:' The board is clear, too.'}</p>${summary()}<button class="big" onclick="startRun()">ANOTHER AFTERNOON ▶</button>`);}
 function gameOver(why){mode='over';saveBest();
- const msg={fun:['Steve put the controller down','"Eh, I\'m not feeling it anymore. C\'mon Simba."'],lot:['The lot needs Steve','Too many missed buyers and blown jobs. Steve has to go run the business.'],squad:['Nobody wants to play','Steve went AFK one too many times. Nobody will party up with him today. Except Mom.']}[why];
+ const msg={fun:['Steve put the controller down','"Eh, I\'m not feeling it anymore. C\'mon Simba."'],lot:['Business is booming','Customers are lining up for Steve, so he heads out to the lot. Duty calls!'],squad:['Squad called it a night','Everyone had to log off. Mom says GG and that she is proud of you.']}[why];
  show(`<h2>${msg[0]}</h2><p>${msg[1]} (${clockStr()} PM)</p>${summary()}<button class="big" onclick="startRun()">ONE MORE GAME ▶</button>`);}
 window.startRun=(easy)=>{try{AC=AC||new AudioContext();AC.resume&&AC.resume();}catch(e){}newRun();run.easy=easy!==false&&easy!=='vet';setTimeout(()=>{applySolo();devBar();},0);run.unl=(easy==='vet'||DEV())?FEAT_N:easy===undefined?Math.min(FEAT_N,(()=>{try{return +localStorage.getItem('steveUnlMax')||0}catch(e){return 0}})()):0;run.ringer='ring';$('ringer').textContent='🔔 RING';hide();mode='play';phoneDirty=true;view=null;boardOpen=false;beep(660,.08);
  toast('2:00 PM. Prep phase: the clock is stopped. Invite people, then READY.','#7fe0a0');
  if(!allOn())later(.5,()=>unlockCard(FEATS[0],true));
  later(allOn()?3:12,()=>text({icon:'👵',from:'Mom',fam:true,msg:'Are you playing today? 😊 Invite me!',replies:R_MOM,onReply:(v)=>{addFun(3);if(v>0)joinParty('Mom');}}));};
 show(`<h2>STEVE'S DAY OFF</h2>
- <p>Steve runs a used car lot out of his garage. Today he just wants to play some <b>Couch Royale</b>.</p>
+ <p>Steve runs his own car lot and garage, and he is great at it. Today he just wants to play some <b>Couch Royale</b>.</p>
  <p>Life keeps getting in the way. You start with just the couch and the TV; the rest of Steve's life shows up one match at a time.</p>
  <div><button class="big" style="background:#2f8f50" onclick="startRun(true)">PLAY ▶</button> </div>
  <p style="color:#9aa0b0;font-size:11px"><button onclick="toggleDev();this.textContent=DEV()?'🛠 DEV MODE: ON':'🛠 DEV MODE: OFF'" style="font:inherit;background:#2a2f3e;color:#cfd3dd;border:2px solid #000;padding:4px 8px;cursor:pointer">🛠 DEV MODE: OFF</button> starts with every feature on, plus a test bar.</p>`);

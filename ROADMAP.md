@@ -9,6 +9,7 @@ Plain list of where the game is going, in order. Update it when an item finishes
 - Screen: top bar (title, ticker, tips, full screen, menu), TV and the two-floor house on the left, phone always on the right.
 - Readability: one font (Press Start 2P), phone text at least 11 to 12 px at 1080p, canvas text at least 8 units.
 - Pace: one new system per match through the tutorial; one urgent house event at a time.
+- Tone: affectionate. Steve is good at his job, a devoted partner and dad, and a skilled gamer. Jokes come from the chaos (the dog, clueless players, burglars, slapstick), never at Steve's or his family's expense.
 
 ## Now
 
