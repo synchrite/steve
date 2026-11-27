@@ -926,7 +926,9 @@ const STAGES=[
  {n:'Engaged',i:'💍',goal:'Plan the wedding. Have opinions about napkins.',ms:[[25,'🎂 Cake tasting. You voted for "pizza cake". Vetoed.'],[50,'🪑 Seating chart. Uncle Dan cannot sit near the DJ.'],[75,'🎶 First dance song chosen. It is not the Couch Crown music.']]},
  {n:'Married',i:'💒',goal:'Happily ever after. She unlocks Wife Demands. You unlock "honey-do lists".',ms:[]}];
 const BOXES=["Her 41 throw pillows","A kid. Wait, she mentioned the kid. Twice.","Candles that smell like 'Cozy Autumn Linen'","A Live Laugh Love sign. It goes over your TV.","Her ex's old Xbox. It is better than yours.","A cat-shaped lamp (there is no cat)","The kid's 600 Pokemon cards. Do NOT touch the shiny one.","Decorative towels you are not allowed to use"];
-function life(){if(!run.life){run.life={st:0,love:0,ms:0,boxes:0,ring:null,log:[]};run.kidAway=true;}return run.life;}
+function life(){if(!run.life){let sv=null;try{sv=JSON.parse(localStorage.getItem('steveStory')||'null');}catch(e){}run.life=sv&&sv.life?sv.life:{st:0,love:0,ms:0,boxes:0,ring:null,log:[]};run.kidAway=run.life.st<1;if(sv&&sv.sk&&!run._skLoaded){run._skLoaded=1;const P=prog();Object.assign(P.sk,sv.sk);P.sp=Math.max(P.sp,sv.sp||0);}}return run.life;}
+function saveStory(){if(!run||!run.life)return;try{localStorage.setItem('steveStory',JSON.stringify({life:run.life,sk:prog().sk,sp:prog().sp}));}catch(e){}}
+setInterval(saveStory,5000);
 const PN=()=>STAGES[life().st].n==='Moving In'?'Girlfriend':['Girlfriend','Girlfriend','Fiancée','Wife'][life().st];
 function partnerName(t){if(!run||!run.life||run.life.st>=3||typeof t!=='string')return t;const n=PN();return t.replace(/\bWife\b/g,n).replace(/\bwife\b/g,n.toLowerCase()).replace(/\bWIFE\b/g,n.toUpperCase());}
 function love(n){const L=life();if(L.st>=3||n<=0)return;L.love=Math.min(100,L.love+n);const S=STAGES[L.st];
@@ -957,7 +959,7 @@ function lifeHTML(){const L=life(),S=STAGES[L.st],b=(t,f,c)=>`<button style="wid
  ${L.st===1&&!L.ring?`<div class="sec">RING SHOPPING</div>${b('🍭 Ring Pop ($2)',"buyRing('pop')")}${b('🪙 Pawn shop ring ($120)',"buyRing('pawn')")}${b('💎 Real ring ($400)',"buyRing('real')",'#3a5a9a')}`:''}
  ${L.st===1&&L.ring?b('💍 PROPOSE '+(L.love<70?'(needs love 70)':''),'propose()','#b0306a'):''}
  ${L.st===2?'<div class="tx">Wedding happens when the planning bar fills.</div>':''}
- <div class="sec">SCRAPBOOK</div>${L.log.length?L.log.map(m=>`<div class="tx" style="padding:2px">${m}</div>`).join(''):'<div class="tx">Nothing yet. Go be charming.</div>'}</div></div>`;}
+ <div class="sec">SCRAPBOOK</div><button style="font:inherit;font-size:9px;margin:2px 0 6px;background:#3a2030;color:#fff;border:2px solid #000;padding:4px 8px" onclick="if(confirm('Start the relationship story over?')){localStorage.removeItem('steveStory');run.life=null;life();renderPhone();}">↺ START STORY OVER</button>${L.log.length?L.log.map(m=>`<div class="tx" style="padding:2px">${m}</div>`).join(''):'<div class="tx">Nothing yet. Go be charming.</div>'}</div></div>`;}
 
 // ================= progression: skills, strain, bills =================
 const TREE=[
@@ -1670,7 +1672,7 @@ function drawExtras(P,t){
  if(M.coaster){const c=M.coaster,p=P(c);b.strokeStyle='#c03a3a';b.lineWidth=2;b.beginPath();b.ellipse(p.x,p.y,c.r,c.r*.6,0,0,7);b.stroke();b.lineWidth=1;for(let i=0;i<8;i++){const a=i/8*6.28;R(p.x+Math.cos(a)*c.r-1,p.y+Math.sin(a)*c.r*.6,2,4,'#7a7a80');}
   if(!(M.ride&&M.ride.k==='coaster')){const q={x:p.x+Math.cos(c.a)*c.r,y:p.y+Math.sin(c.a)*c.r*.6};R(q.x-3,q.y-3,6,4,'#ffd25a');}}
  (M.arcades||[]).forEach(a=>{const p=P(a);R(p.x-3,p.y-7,7,9,a.used?'#3a2a50':'#5a2a9a');R(p.x-2,p.y-6,5,3,Math.floor(t*4)%2?'#3affea':'#ff5ae0');R(p.x-2,p.y-1,1,1,'#ff3a3a');R(p.x+1,p.y-1,1,1,'#ffd25a');});
- (M.kits||[]).forEach(k=>{const p=P(k),K=KITS[k.k],bob=Math.round(Math.sin(t*3+k.x)*1);R(p.x-3,p.y-3+bob,7,6,'#111');R(p.x-2,p.y-2+bob,5,4,K.c);if(k.k==='med'){R(p.x,p.y-2+bob,1,4,'#fff');R(p.x-2,p.y-1+bob,5,1,'#fff');}});}
+ (M.kits||[]).forEach(k=>{const p=P(k),K=KITS[k.k],bob=Math.round(Math.sin(t*3+k.x)*1);R(p.x-5,p.y-5+bob,11,10,'#111');R(p.x-4,p.y-4+bob,9,8,K.c);R(p.x-4,p.y-4+bob,9,1,'#fff8');if(k.k==='med'){R(p.x-1,p.y-3+bob,2,6,'#fff');R(p.x-3,p.y-1+bob,6,2,'#fff');}else if(k.k==='shield'){R(p.x-2,p.y-2+bob,4,4,'#d8f0ff');}else if(k.k==='nade'){R(p.x-2,p.y-2+bob,4,4,'#2a4a10');R(p.x,p.y-4+bob,1,2,'#ddd');}else if(k.k==='heli'){R(p.x-4,p.y-6+bob,9,1,'#222');}else{R(p.x-1,p.y-3+bob,2,2,'#fff');R(p.x-3,p.y-1+bob,6,2,'#fff');}if(Math.floor(t*4+k.x)%5==0)R(p.x+4,p.y-6+bob,1,1,'#fff');});}
 function drawMini(){const m=M.mini;if(!m)return;const x0=TX+TW/2-70,y0=TY+TH/2-30,w=140,h=60;R(x0-3,y0-14,w+6,h+20,'#000');R(x0-2,y0-13,w+4,h+18,'#1a1d28');
  if(m.k==='fish'){b.fillStyle='#fff';b.font='8px "Press Start 2P",monospace';b.textAlign='center';b.fillText('FISHING! CLICK IN THE GREEN',x0+w/2,y0-5);R(x0+8,y0+24,w-16,12,'#24486a');R(x0+8+(m.zone-.09)*(w-16),y0+24,.18*(w-16),12,'#46c46e');R(x0+8+m.pos*(w-16)-1,y0+20,3,20,'#ffd25a');R(x0+8,y0+44,(w-16)*m.t/m.T,3,'#9aa0b0');}
  if(m.k==='arcade'){b.fillStyle='#fff';b.font='8px "Press Start 2P",monospace';b.textAlign='center';b.fillText(`ARCADE: CLICK THE TARGETS · ${m.score}`,x0+w/2,y0-5);R(x0,y0,w,h,'#0a0a18');m.tg.forEach(q=>{const x=x0+q.x*w,y=y0+q.y*h;R(x-5,y-5,10,10,'#ff3a3a');R(x-3,y-3,6,6,'#fff');R(x-1,y-1,2,2,'#ff3a3a');});R(x0,y0+h-3,w*m.t/m.T,3,'#3affea');}
@@ -2596,6 +2598,7 @@ function drawHUD(){
  if(run.tvMsg){const tm=run.tvMsg,str=`📺 MESSAGE FROM ${tm.from.toUpperCase()}: ${tm.t}`;ctx.font=`8px ${FONT}`;const w=ctx.measureText(str).width+20;ctx.fillStyle='rgba(10,20,40,.9)';ctx.fillRect(L+W2/2-w/2,T+H2-46,w,22);ctx.strokeStyle='#5ab0ff';ctx.strokeRect(L+W2/2-w/2,T+H2-46,w,22);txt(str,L+W2/2,T+H2-30,'#cfe9ff',8,'center');}
  const my=(TY+TH+7)*SC;{const g=ctx.createLinearGradient(0,my-4,0,my+30);g.addColorStop(0,'#3a3530');g.addColorStop(.5,'#1e1b18');g.addColorStop(1,'#2c2824');ctx.fillStyle=g;ctx.fillRect(0,my-4,cv.width,34);ctx.fillStyle='#8a7a5a';ctx.fillRect(0,my-4,cv.width,1);ctx.fillStyle='#050807';ctx.fillRect(2,my-1,446,28);}
  hits.push({x:0,y:my-4,w:450,h:34,fn:openDeck});
+ {let st='';if(inMatch()&&M&&M.phase){st=M.phase==='bus'?'🚌 ON THE BUS · press SPACE to jump':M.phase==='glide'?'🪂 GLIDING IN · WASD to steer':`${(M.mode||'solo').toUpperCase()} · 👤 ${M.players} LEFT · ☠ ${M.kills} ELIMS`;}else st=`🛋 PREP · ${run.party.length?'party: '+run.party.join(', '):'solo'}`;txt(st,14,my+19,'#cfe9ff',8);}
  {const kx=(TX+60)*SC,kw=(TW-120)*SC,ky=TY*SC-14;ctx.fillStyle='#000';ctx.fillRect(kx-2,ky-2,kw+4,10);ctx.fillStyle='#3a2a10';ctx.fillRect(kx,ky,kw,6);ctx.fillStyle=run.king>=100?'#fff':'#ffc23a';ctx.fillRect(kx,ky,kw*run.king/100,6);txt(`👑 KING OF THE COUCH ${Math.floor(run.king)}%`,kx+kw/2,ky+16,'#ffd25a',7,'center');}
 
  if(inMatch()){if(run.afk||run.steve.x!==SPOT.couch)btn('BACK TO GAME',580,my+1,170,22,'#2f8f50',()=>{if(run.task)return toast('Finish the job first','#ff8b8b');boardOpen=false;sendHome();});
