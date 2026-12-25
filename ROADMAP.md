@@ -25,11 +25,11 @@ Built today: shoulder view by default, an island about 2.5 times the area with 1
 Still missing, most important first:
 
 1. **A human playtest.** Balance comes from scripts. Three people playing 20 minutes each will find more than any more features will.
-2. **A reason to come back tomorrow.** A story with an end: a tournament ladder (living room, neighbourhood, regional, King of the Couch final) that ties the TV game to the house, with an ending scene.
+2. ~~A reason to come back tomorrow.~~ Done: the Couch Cup (`cup.js`), four rounds with rivals, help from home, story texts and an ending.
 3. **People with memory.** The talk menu has 4 or 5 conversations each. They need about 20, callbacks to what happened, and wants that change by day. Neighbours, clients and Mom should be visitable, not only on the phone.
 4. **Days with a shape.** Morning, work, evening, night, with a short summary at bedtime (money, wins, love, what changed) and one choice for tomorrow.
 5. **Money that matters.** Late in the game bux pile up with little to buy. House upgrades you can see (bigger TV, new couch, better garage) are the natural sink.
-6. **Fewer things on the TV.** Combo, event, feed, perk and quest text can still overlap in a busy fight. One slot each, and only one big message at a time.
+6. ~~Fewer things on the TV.~~ Done: one big message at a time, one line each for weapon, event and perks, and place names hide when they would cover something.
 7. **Animation and sound.** Hits, reloads and falls in 3D are simple. The music has not been judged by ear.
 8. **Devices.** Not tested on a real phone, a real controller, or offline after install.
 

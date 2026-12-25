@@ -251,15 +251,16 @@ drawTopWorld=function(t){const r=_drawTopWorld.apply(this,arguments);safe('map',
 let cur='';
 const _drawHUD=drawHUD;
 drawHUD=function(){const r=_drawHUD.apply(this,arguments);safe('hud',()=>{M&&(M._chev=[]);if(!run||!run.power||!M||!M.props||M.phase==='lobby'||M.ended)return;const L=TX*SC,Tp=TY*SC,W2=TW*SC,H2=TH*SC,me=M.squad[0],v3=M.view3d&&M.view3d.keep&&useX();
+ const L0=TXK,taken=[[L,Tp,L+W2*.36,Tp+34+52*L0],[L+W2*.62,Tp,L+W2,Tp+30+36*L0],[L+W2-150,Tp+H2-160,L+W2,Tp+H2],[L,Tp+H2-62,L+W2*.3,Tp+H2]];if(M.msgs[0])taken.push([L+W2*.2,Tp+H2*.37-26,L+W2*.8,Tp+H2*.37+8]);if(M.perkPick)taken.push([L,Tp,L+W2,Tp+H2*.2+90]);
+ const lab=(s,x,y,c,sz)=>{const w=s.length*sz*L0*.55,h=sz*L0*1.2,q=[x-w,y-h,x+w,y+3];if(q[0]<L||q[2]>L+W2||taken.some(z=>q[0]<z[2]&&q[2]>z[0]&&q[1]<z[3]&&q[3]>z[1]))return false;taken.push(q);txt(s,x,y,c,sz,'center');return true;};
  const at=(o,up)=>{const c=X3D.project(o.x,o.y,up);return c&&c.x>.02&&c.x<.98&&c.y>.08&&c.y<.95?{x:L+c.x*W2,y:Tp+c.y*H2}:null;};
  if(v3&&M.phase==='play'&&!M.fps){
-  let n=0;for(const p of M.pois){const d=dist(p,me);if(d<70||d>330||n>2)continue;const c=at(p,54);if(c&&c.y>Tp+H2*.2){n++;txt(p.name.toUpperCase(),c.x,c.y,'#ffffff',7,'center');}}
-  const o=M.act&&!M.act.done&&M.act.o&&M.act.o.k?M.act.o:M.props.filter(p=>!p.gone&&!p.used&&dist(p,me)<55).sort((a,z)=>dist(a,me)-dist(z,me))[0];if(o){const c=at(o,(o.k==='vault'||o.k==='truck'||o.k==='npc'?18:12)+(o.h||0));if(c)txt(o.n?o.n.toUpperCase():LBL[o.k]||'',c.x,c.y,'#ffd25a',7,'center');}
-  for(const f of M.fx)if(f.t==='txt'){const c=X3D.project(f.x1,f.y1,11+(.6-f.life)*12);if(c)txt(f.s,L+c.x*W2,Tp+c.y*H2,f.s==='miss'?'#cccccc':f.hs?'#ff5a5a':'#fff36a',f.hs?11:9,'center');}
+  let n=0;for(const p of M.pois){const d=dist(p,me);if(d<70||d>330||n>2)continue;const c=at(p,54);if(c&&!M.tgt&&lab(p.name.toUpperCase(),c.x,c.y,'#ffffff',7))n++;}
+  const o=M.act&&!M.act.done&&M.act.o&&M.act.o.k?M.act.o:M.props.filter(p=>!p.gone&&!p.used&&dist(p,me)<55).sort((a,z)=>dist(a,me)-dist(z,me))[0];if(o){const c=at(o,(o.k==='vault'||o.k==='truck'||o.k==='npc'?18:12)+(o.h||0));if(c&&!M.tgt)lab(o.n?o.n.toUpperCase():LBL[o.k]||'',c.x,c.y,'#ffd25a',7);}
+  for(const f of [...M.fx].reverse())if(f.t==='txt'){const c=X3D.project(f.x1,f.y1,11+(.6-f.life)*12);if(c)lab(f.s,L+c.x*W2,Tp+c.y*H2,f.s==='miss'?'#cccccc':f.hs?'#ff5a5a':'#fff36a',f.hs?11:9);}
   // who is shooting from outside the picture
   for(const e of M.enemies){if(e.hidden||e.state!=='fight'||dist(e,me)>90)continue;const c=X3D.project(e.x,e.y,5);if(c&&c.x>.02&&c.x<.98)continue;let a=Math.atan2(e.y-me.y,e.x-me.x)-X3D.yaw();a=Math.atan2(Math.sin(a),Math.cos(a));const rt=a>0,y=Tp+H2*.5+M._chev.filter(q=>q.rt===rt).length*30,x=rt?L+W2-26:L+26;if(M._chev.length>5)break;M._chev.push({x:x/SC,y:y/SC,e,rt});ctx.fillStyle='#000';ctx.beginPath();const s=rt?1:-1;ctx.moveTo(x+s*16,y);ctx.lineTo(x-s*10,y-14);ctx.lineTo(x-s*10,y+14);ctx.fill();ctx.fillStyle='#ff4a3a';ctx.beginPath();ctx.moveTo(x+s*11,y);ctx.lineTo(x-s*7,y-9);ctx.lineTo(x-s*7,y+9);ctx.fill();}}
- if(M.magnet)txt('🧲 FRIDGE MAGNET',L+W2/2,Tp+80,'#ffc23a',7,'center');if(M.bounty)txt('WANTED: '+M.bounty.name,L+W2/2,Tp+94,'#ffb03a',7,'center');
- const pk=Object.keys(M.perks||{});if(pk.length)txt(pk.map(k=>PERKS.find(p=>p[0]===k)[1]).join(' '),L+10,Tp+76,'#fff',9);
+ const pk=Object.keys(M.perks||{}).map(k=>PERKS.find(p=>p[0]===k)[1]);if(M.magnet)pk.push('🧲');if(pk.length||M.bounty)txt(pk.join(' ')+(M.bounty?' WANTED: '+M.bounty.name:''),L+10,Tp+24+37*L0,'#ffb03a',7);
  if(M.perkPick){const q=M.perkPick,w=232,h=64,g=14,x0=L+W2/2-(w*3+g*2)/2,y0=Tp+H2*.2;ctx.fillStyle='rgba(8,10,18,.72)';ctx.fillRect(x0-12,y0-30,w*3+g*2+24,h+44);txt(`PICK A PERK · ${Math.ceil(q.t)}`,L+W2/2,y0-10,'#ffd25a',9,'center');
   q.o.forEach((p,i)=>{const x=x0+i*(w+g);ctx.fillStyle='#000';ctx.fillRect(x-3,y0-3,w+6,h+6);ctx.fillStyle=['#2f6ab0','#7a3ab0','#2f8f50'][i];ctx.fillRect(x,y0,w,h);txt(`${p[1]} ${p[2]}`,x+w/2,y0+26,'#fff',8,'center');ctx.font=`11px ${FONT}`;ctx.textAlign='center';ctx.fillStyle='#ffe9a0';ctx.fillText(p[3],x+w/2,y0+50,w-10);ctx.textAlign='left';hits.push({x,y:y0,w,h,fn:()=>takePerk(p)});});}
  // crosshair
