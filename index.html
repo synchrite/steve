@@ -1401,7 +1401,7 @@ function newMatch(){
  const lvl=Math.min(run.match,8),n=9+lvl;// difficulty tops out at match 8; the director brings the rest of the lobby
  for(let i=0;i<n;i++){const hid=Math.random()<.35;const bu=hid?pick(M.bushes):null;const p=pick(M.pois);
   const sk=pick(SKINS);M.enemies.push({skin:sk,name:Math.random()<.6?sk.n+ri(1,99):pick(ENEMY),x:bu?bu.x:p.x+rnd(-70,70),y:bu?bu.y:p.y+rnd(-60,60),hp:100,sh:ri(0,50),hidden:hid,bush:bu,home:null,t:rnd(0,3),fire:rnd(.5,1.2),skill:rnd(.4,.7)+lvl*.02,flash:0,state:'idle'});}
- M.enemies.forEach(e=>{e.home={x:e.x,y:e.y};if(Math.random()<.35){e.noob=true;e.skill*=.6;if(Math.random()<.5){e.beat=pick(BEATS);e.note=ri(0,5);}}});brExtras();
+ M.enemies.forEach((e,i)=>{while(M.enemies.some((o,j)=>j<i&&o.name===e.name))e.name+=ri(1,9);e.home={x:e.x,y:e.y};if(Math.random()<.35){e.noob=true;e.skill*=.6;if(Math.random()<.5){e.beat=pick(BEATS);e.note=ri(0,5);}}});brExtras();
  M.glambs=Array.from({length:4},()=>{const a=rnd(0,6.28),d=rnd(40,330);return {x:M.cx0+Math.cos(a)*d,y:M.cy0+Math.sin(a)*d*.9,taken:false};});
  if(run.party.includes('Dan')&&!M.squad.some(x=>x.name==='Dan')){rel('Dan',3);const d=mkS('Dan','#2ab070',.7);if(run.danNext){d.mic=20;run.danNext=false;}M.squad.push(d);if(M.mode==='solo')M.mode='duo';}M.others=Math.max(0,100-n-squad.length);
  run.flow=Math.max(run.flow,55);
@@ -1638,7 +1638,7 @@ function pickaxe(bi){const q=M.solids[bi];M.bhp=M.bhp||{};const key=q.join(',');
   if(Math.random()<.35){const w=pick(SPEC);M.drops=M.drops||[];M.drops.push({x:c.x,y:c.y+8,w,life:30});feed('Something was inside! '+w.n,w.c);}}}
 
 // ================= Couch Royale extras =================
-const BAL={dmg:12,auto:1,prot:.93};// tuned in the mode people play (startRun(true)): 28/126 wins left alone; clicking once every 2 s or faster won every match
+const BAL={dmg:11,auto:1,prot:.93};// tuned in the mode people play (startRun(true)): 28/126 wins left alone; clicking once every 2 s or faster won every match
 const brT=()=>M.t+(M.kills||0)*1.5;                         // every elim moves the match along, so playing well ends it sooner
 function director(dt,me){if(me.down||me.out||M.ride||M.mini||M.spect)return;
  M.lull=M.enemies.some(e=>!e.hidden&&dist(e,me)<115)?0:(M.lull||0)+dt;
@@ -2366,7 +2366,7 @@ function tri(a,b2,c,ua,ub,uc,A,lit,W,H,buf,fogCol,flash){
   const u=(w0*ua[0]*ia+w1*ub[0]*ib+w2*uc[0]*ic)*z,v=(w0*ua[1]*ia+w1*ub[1]*ib+w2*uc[1]*ic)*z;
   let col=flash?0xffffff:A.d[(Math.floor(v)&63)*64+(Math.floor(u)&63)];col=lit>1?mixC(col,0xffffff,lit-1):shadeC(col,lit);
   DEP[i]=z;buf[i]=ABGR(mixC(col,fogCol,Math.min(.9,z/34)));}}
-let X3DOK=false;import('./x3d.js?v=1225a').then(m=>{X3DOK=!!m.init();}).catch(e=>console.warn('3D engine unavailable',e));
+let X3DOK=false;import('./x3d.js?v=1225b').then(m=>{X3DOK=!!m.init();}).catch(e=>console.warn('3D engine unavailable',e));
 const tvEngine=()=>{try{return localStorage.getItem('steveTV')||'xbox';}catch(e){return 'xbox';}};
 const useX=()=>X3DOK&&tvEngine()!=='retro';
 const xState=()=>({M,mapC,GUNS});
@@ -2635,7 +2635,7 @@ function drawHUD(){
   const pz=run.party;txt(pz.length?'Party: Steve, '+pz.map(n=>n==='Randoms'?'Taco & Dano':n).join(', '):'Party: just Steve (solo)',L+W2/2,T+50,'#ffd25a',8,'center');
   if(pz.length){const f=1-clamp(run.partyWait/75,0,1);txt('PARTY PATIENCE',L+W2/2-150,T+74,'#cfd3dd',7);bar(L+W2/2-20,T+66,170,8,f,f>.5?'#46c46e':f>.2?'#f0b43c':'#e23b3b');}
   else txt('Invite someone from your phone contacts, or FIND A SQUAD.',L+W2/2,T+74,'#cfd3dd',7,'center');
-  if(on('quests')&&on('texts'))quests().forEach((q,i)=>txt(`${q.done?'✅':q.npc?'💬':'📜'} ${q.t}  ${Math.min(q.p,q.n)}/${q.n}`,L+12,T+H2-(quests().length-i)*12*TXK-4,q.done?'#7fe0a0':q.npc?'#ffb27a':'#cfe9ff',7));}
+  if(on('quests')&&on('texts')&&!sideOn())quests().forEach((q,i)=>txt(`${q.done?'✅':q.npc?'💬':'📜'} ${q.t}  ${Math.min(q.p,q.n)}/${q.n}`,L+12,T+H2-(quests().length-i)*12*TXK-4,q.done?'#7fe0a0':q.npc?'#ffb27a':'#cfe9ff',7));}
  else{
   txt(`👤${M.players}`,L+10,T+22,'#fff',11);txt(`☠${M.kills}`,L+10+52*TXK,T+22,'#fff36a',11);txt(M.mode.toUpperCase(),L+10+90*TXK,T+22,'#cfd3dd',8);
   if(M.phase==='play'){txt(`${GUNS[M.gun].n}${M.flyCD>0?'':' · wings ready'}`,L+10,T+22+12*TXK,GUNS[M.gun].c,7);}
@@ -2658,7 +2658,7 @@ function drawHUD(){
    if(M.combo>1){const pulse=1+.25*Math.max(0,M.comboT-1.1)*4;txt(`x${M.combo} COMBO`,L+W2-12,T+H2-146,M.combo>=20?'#ff7ae0':M.combo>=10?'#7fe8ff':'#fff',Math.round(10*pulse),'right');}
    if(M.buxPop&&M.buxPop.t>0)txt(`+${M.buxPop.n} 💎`,L+W2-250,T+26+(1.2-M.buxPop.t)*-10,'#7fe8ff',8,'right');}
   if(M.ended&&!M.power)txt(M.win?'#1 COUCH CROWN!':`ELIMINATED · #${M.place}`,L+W2/2,T+H2/2,M.win?'#ffd25a':'#ff7070',18,'center');}
- M.feed.slice(-4).forEach((f,i)=>txt(f.t,L+W2-10,T+(M.phase==='lobby'?100:36+16*TXK)+i*11*TXK,f.c,7,'right'));
+ (sideOn()?[]:M.feed.slice(-4)).forEach((f,i)=>txt(f.t,L+W2-10,T+(M.phase==='lobby'?100:36+16*TXK)+i*11*TXK,f.c,7,'right'));
  M.msgs.forEach((m,i)=>txt(m.t,L+W2/2,T+H2/2-20+i*20*TXK,m.c,12,'center'));
  if(run.recap&&run.phase==='lobby'){const rc=run.recap;rc.life-=1/60;if(rc.life<=0)run.recap=null;else{const a=Math.min(1,rc.life/1,(9-rc.life)*3),cw=320,ch=150,cx=L+W2/2-cw/2,cy=T+46;ctx.globalAlpha=a;ctx.fillStyle='rgba(10,12,20,.92)';ctx.fillRect(cx,cy,cw,ch);ctx.strokeStyle=rc.win?'#ffd25a':'#5a6690';ctx.lineWidth=3;ctx.strokeRect(cx,cy,cw,ch);
   txt(rc.win?'#1 COUCH CROWN':'MATCH RECAP · #'+rc.place,cx+cw/2,cy+24,rc.win?'#ffd25a':'#fff',11,'center');
@@ -2815,6 +2815,7 @@ addEventListener('resize',layoutCols);
 // left: what to do next. right: the close-up camera and the match feed. Only when there is room beside the game.
 {const R2=document.createElement('div');R2.id='sideR';R2.className='sidep';$('game').appendChild(R2);}
 let sideKey='';
+const sideOn=()=>{const e=$('sideR');return !!e&&e.style.display==='flex';};// the panels already show the feed and quests
 function sidePanels(){const L=$('sideL'),R2=$('sideR');if(!L||!R2)return;const free=(innerWidth-cv.getBoundingClientRect().width)/2-26,show=!!run&&mode!=='over'&&free>=230;L.style.display=R2.style.display=show?'flex':'none';if(!show)return;const w=Math.min(440,free);L.style.width=R2.style.width=w+'px';
  const cu=$('cuWrap');if(on('multi')&&cu.parentNode!==R2&&!cu.classList.contains('float')&&!cu.classList.contains('free'))R2.prepend(cu);
  let feedEl=$('sideFeed');if(!feedEl){feedEl=document.createElement('div');feedEl.id='sideFeed';feedEl.className='sp';R2.appendChild(feedEl);}
@@ -2945,10 +2946,10 @@ show(`<h2>STEVE'S DAY OFF</h2>
  <p style="color:#9aa0b0;font-size:11px"><button onclick="toggleDev();this.textContent=DEV()?'🛠 DEV MODE: ON':'🛠 DEV MODE: OFF'" style="font:inherit;background:#2a2f3e;color:#cfd3dd;border:2px solid #000;padding:4px 8px;cursor:pointer">🛠 DEV MODE: OFF</button> starts with every feature on, plus a test bar.</p>`);
 requestAnimationFrame(t=>{last=t;loop(t);});
 </script>
-<script src="music.js?v=1225a" onerror="console.warn('music.js missing')"></script>
-<script src="events.js?v=1225a" onerror="console.warn('events.js missing')"></script>
-<script src="pass.js?v=1225a" onerror="console.warn('pass.js missing')"></script>
-<script src="chores.js?v=1225a" onerror="console.warn('chores.js missing')"></script>
-<script src="controls.js?v=1225a" onerror="console.warn('controls.js missing')"></script>
-<script src="app.js?v=1225a" onerror="console.warn('app.js missing')"></script>
+<script src="music.js?v=1225b" onerror="console.warn('music.js missing')"></script>
+<script src="events.js?v=1225b" onerror="console.warn('events.js missing')"></script>
+<script src="pass.js?v=1225b" onerror="console.warn('pass.js missing')"></script>
+<script src="chores.js?v=1225b" onerror="console.warn('chores.js missing')"></script>
+<script src="controls.js?v=1225b" onerror="console.warn('controls.js missing')"></script>
+<script src="app.js?v=1225b" onerror="console.warn('app.js missing')"></script>
 </body></html>
