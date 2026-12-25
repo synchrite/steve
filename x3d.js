@@ -5,7 +5,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const G = window; let S = {};
 let R = null, scene, cam, sun, hemi, built = null, guys = new Map(), fxGroup, stormMesh, waterMesh, terrain, dropGroup, lambGroup, chestGroup;
-let tmpV = new THREE.Vector3(), wallGroup, cardTex, kitGroup, coasterCart;
+let tmpV = new THREE.Vector3(), wallGroup, cardTex, kitGroup, coasterCart, focusRing, frameNo = 0; const kitGeo = new THREE.BoxGeometry(2.6, 2, 2.6), kitMats = {};
 const KITC = { med: 0xff5a5a, shield: 0x5ab0ff, nade: 0x8ac040, heli: 0xffd25a, chute: 0xff9ae0 };
 
 function canvasTex(w, h, paint) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
@@ -23,7 +23,7 @@ G.x3dHeight = heightAt;
 export function init() {
   const c = document.createElement('canvas');
   try { R = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); } catch (e) { return false; }
-  R.setPixelRatio(1); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+  R.setPixelRatio(1); R.shadowMap.enabled = true; R.shadowMap.autoUpdate = false; R.shadowMap.type = THREE.PCFSoftShadowMap; R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
   scene = new THREE.Scene();
   scene.background = canvasTex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3a78d8'); gr.addColorStop(.55, '#9ccaf0'); gr.addColorStop(1, '#e8f0f4'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
   scene.fog = new THREE.Fog(0xcfe2f0, 140, 520);
@@ -144,9 +144,12 @@ export function render(mode, w, h, st) {
   while (lambGroup.children.length) lambGroup.remove(lambGroup.children[0]);
   (M.glambs || []).forEach(gl => { if (gl.taken) return; const m = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4), new THREE.MeshStandardMaterial({ color: 0xffd25a, emissive: 0x6a4a00, metalness: .8, roughness: .25 })); m.position.set(gl.x, heightAt(gl.x, gl.y) + 2 + Math.sin(t * 2 + gl.x) * .5, gl.y); m.rotation.y = t; lambGroup.add(m); });
   // pickups and the coaster cart
-  while (kitGroup.children.length) { const c = kitGroup.children[0]; kitGroup.remove(c); c.geometry && c.geometry.dispose(); }
-  for (const k of M.kits || []) { const m = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.6, 2.2), new THREE.MeshStandardMaterial({ color: KITC[k.k] || 0xffffff, emissive: KITC[k.k] || 0xffffff, emissiveIntensity: .35 })); m.position.set(k.x, heightAt(k.x, k.y) + 1.6 + Math.sin(t * 3 + k.x) * .4, k.y); m.rotation.y = t + k.x; kitGroup.add(m); }
+  while (kitGroup.children.length) kitGroup.remove(kitGroup.children[0]);
+  for (const k of M.kits || []) { const mt = kitMats[k.k] || (kitMats[k.k] = new THREE.MeshStandardMaterial({ color: KITC[k.k] || 0xffffff, emissive: KITC[k.k] || 0xffffff, emissiveIntensity: .35 })); const m = k.mesh3 || (k.mesh3 = new THREE.Mesh(kitGeo, mt)); m.position.set(k.x, heightAt(k.x, k.y) + 1.6 + Math.sin(t * 3 + k.x) * .4, k.y); m.rotation.y = t + k.x; kitGroup.add(m); }
   if (coasterCart && M.coaster) { const c = M.coaster; coasterCart.position.set(c.x + Math.cos(c.a) * c.r, heightAt(c.x, c.y) + 9.6, c.y + Math.sin(c.a) * c.r * .6); coasterCart.rotation.y = -c.a; coasterCart.visible = !(M.ride && M.ride.k === 'coaster'); }
+  // ring under Steve's chosen target
+  if (!focusRing) { focusRing = new THREE.Mesh(new THREE.TorusGeometry(3.4, .35, 6, 28), new THREE.MeshBasicMaterial({ color: 0xfff36a })); focusRing.rotation.x = Math.PI / 2; scene.add(focusRing); }
+  focusRing.visible = !!M.focus && M.enemies.includes(M.focus); if (focusRing.visible) { const f = M.focus; focusRing.position.set(f.x, heightAt(f.x, f.y) + .6, f.y); const k = 1 + Math.sin(t * 7) * .12; focusRing.scale.set(k, k, 1); }
   // storm
   const sto = M.storm; stormMesh.position.set(sto.cx, 100, sto.cy); stormMesh.scale.set(Math.max(1, sto.r), 1, Math.max(1, sto.r));
   // effects: shots, explosions
@@ -166,11 +169,14 @@ export function render(mode, w, h, st) {
     cam.position.set(me.x - Math.cos(a) * back + Math.cos(a + Math.PI / 2) * 4.5, gy + up, me.y - Math.sin(a) * back + Math.sin(a + Math.PI / 2) * 4.5);
     const ch = heightAt(cam.position.x, cam.position.z) + 2; if (cam.position.y < ch) cam.position.y = ch;
     cam.lookAt(me.x + Math.cos(a) * 30 + Math.cos(a + Math.PI / 2) * 4.5, gy + 5 + p * 22, me.y + Math.sin(a) * 30 + Math.sin(a + Math.PI / 2) * 4.5); }
-  else { const v = M.view3d || {}, tg = v.e || v.p || me; tx = tg.x; tz = tg.y; const a = (v.a0 || 0) + (v.t || 0) * .35, rad = v.style === 'high' ? 40 : v.style === 'low' ? 14 : 24, hgt = v.style === 'high' ? 34 : v.style === 'low' ? 3 : 11;
+  else { const v = M.view3d || {}, tg = v.e || v.p || me; tx = tg.x; tz = tg.y; const a = v.keep ? Math.PI / 2 : (v.a0 || 0) + (v.t || 0) * .35, rad = v.keep ? 38 : v.style === 'high' ? 40 : v.style === 'low' ? 14 : 24, hgt = v.keep ? 44 : v.style === 'high' ? 34 : v.style === 'low' ? 3 : 11;
     const gy = heightAt(tx, tz); cam.position.set(tx + Math.cos(a) * rad, gy + hgt, tz + Math.sin(a) * rad); cam.lookAt(tx, gy + 4, tz); }
   sun.position.set(tx + 120, 220, tz + 60); sun.target.position.set(tx, 0, tz); sun.target.updateMatrixWorld();
   waterMesh.material.color.setHSL(.58, .6, .38 + Math.sin(t * .7) * .015);
+  R.shadowMap.needsUpdate = (frameNo++ % 4) === 0;
   R.render(scene, cam); return R.domElement;
 }
 export function project(x, z, up) { if (!cam || !S.M) return null; tmpV.set(x, heightAt(x, z) + (up || 0), z).project(cam); if (tmpV.z > 1 || tmpV.z < -1) return null; return { x: (tmpV.x + 1) / 2, y: (1 - tmpV.y) / 2 }; }
-G.X3D = { init, render, project };
+// where on the ground a point of the picture is (0..1 across and down)
+export function pick(nx, ny) { if (!cam || !S.M) return null; const d = new THREE.Vector3(nx * 2 - 1, 1 - ny * 2, .5).unproject(cam).sub(cam.position).normalize(); if (d.y > -.02) return null; const me = S.M.squad[0], k = (heightAt(me.x, me.y) + 1 - cam.position.y) / d.y; return { x: cam.position.x + d.x * k, y: cam.position.z + d.z * k }; }
+G.X3D = { init, render, project, pick };
