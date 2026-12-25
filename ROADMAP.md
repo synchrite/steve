@@ -20,7 +20,7 @@ Done since the last update: wide-screen side panels, live close-up camera, night
 
 ## What is missing for a complete game (2026-12-25)
 
-Built today: shoulder view by default, an island four times the area with 18 places, supply crates, vehicles, a train, perks, hired help, the fridge vault, aimed shots, Big TV during matches, a people menu, naps and sleep.
+Built today: shoulder view by default, an island about 2.5 times the area with 18 places, supply crates, vehicles, a train, perks, hired help, the fridge vault, aimed shots, Big TV during matches, a people menu, naps and sleep.
 
 Still missing, most important first:
 
