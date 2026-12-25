@@ -1,0 +1,13 @@
+CLASSIC animation pass. FAST JOB: about 8 minutes in total, finish by 23:36 local time. Write only to assets/classic/anim/ and tools/art/ (plus a 5-line note in CODEX.md). Do not touch index.html, x3d.js, any .js file or other asset folders. Do not commit or push.
+
+Read tools/art/classic_pass2.py (it generated the current sprites in assets/classic/). Extend it in a new script tools/art/classic_anim.py that reuses the same characters, colours, 1.5 px per game unit scale, canvas size and bottom-centre anchor, and writes animation frames. Same flat CLASSIC style, no anti-aliasing, transparent background. All characters face the same way as their current sprite.
+
+Save after each character so partial results are usable. In this order:
+1. steve_walk_0..3.png (4-frame walk cycle: contact, passing, contact, passing; arms swing, slight body bob)
+2. wife_walk_0..3.png, wife_idle_0..1.png (blink or breathe), wife_craft_0..1.png (working with her hands at a bench)
+3. kid_walk_0..3.png, kid_idle_0..1.png
+4. simba_walk_0..3.png, simba_run_0..3.png, simba_sit_0..1.png (tail wag)
+5. steve_couch_0..1.png (thumbs on the controller, small head bob), steve_couch_win.png (arms up cheering), steve_couch_phone.png (looking at a phone)
+6. burglar_short_walk_0..3.png, burglar_tall_walk_0..3.png (sneaking), pizza_driver_walk_0..3.png
+7. If time is left: kid_play_0..1.png (sitting on the floor with a controller), wife_cook_0..1.png, simba_sleep_0..1.png (breathing)
+Also write assets/classic/anim/index.json listing every file with its width and height, and a contact sheet tools/art/sheet_classic_anim.png. Print a short summary at the end.

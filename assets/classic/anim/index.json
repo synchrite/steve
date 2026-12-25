@@ -1,0 +1,98 @@
+{
+ "frames": {
+  "steve_walk": 4,
+  "wife_walk": 4,
+  "wife_idle": 2,
+  "wife_craft": 2,
+  "wife_cook": 2,
+  "kid_walk": 4,
+  "kid_idle": 2,
+  "simba_walk": 4,
+  "simba_run": 4,
+  "simba_sit": 2,
+  "simba_sleep": 2,
+  "steve_couch": 2,
+  "burglar_short_walk": 4,
+  "burglar_tall_walk": 4,
+  "pizza_driver_walk": 4,
+  "kid_play": 2
+ },
+ "single": [
+  "steve_couch_win",
+  "steve_couch_phone"
+ ],
+ "size": {
+  "steve_walk": [
+   39,
+   66
+  ],
+  "wife_walk": [
+   34,
+   62
+  ],
+  "wife_idle": [
+   30,
+   62
+  ],
+  "wife_craft": [
+   38,
+   62
+  ],
+  "wife_cook": [
+   32,
+   62
+  ],
+  "kid_walk": [
+   29,
+   47
+  ],
+  "kid_idle": [
+   27,
+   47
+  ],
+  "simba_walk": [
+   53,
+   34
+  ],
+  "simba_run": [
+   61,
+   34
+  ],
+  "simba_sit": [
+   44,
+   34
+  ],
+  "simba_sleep": [
+   41,
+   18
+  ],
+  "steve_couch": [
+   42,
+   43
+  ],
+  "steve_couch_win": [
+   54,
+   49
+  ],
+  "steve_couch_phone": [
+   42,
+   43
+  ],
+  "burglar_short_walk": [
+   36,
+   57
+  ],
+  "burglar_tall_walk": [
+   35,
+   66
+  ],
+  "pizza_driver_walk": [
+   42,
+   66
+  ],
+  "kid_play": [
+   45,
+   47
+  ]
+ }
+}

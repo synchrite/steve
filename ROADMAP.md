@@ -6,16 +6,17 @@ Plain list of where the game is going, in order. Update it when an item finishes
 - Platform: PC, landscape, 1920x1080 is the reference screen. Landscape phones get the same layout scaled down.
 - One look: CLASSIC pixel style everywhere (house, TV overhead view, phone, HUD). Other themes are optional extras, not the default.
 - Characters at realistic height: adults 54 units in a 96-unit room (assets/classic/, 2 px per unit).
-- Screen: top bar (title, ticker, tips, full screen, menu), TV and the two-floor house on the left, phone always on the right.
+- Screen: top bar (title, ticker, tips, full screen, menu), TV and the two-floor house in the middle, side panels when there is room, phone as an overlay from the phone icon beside the TV.
 - Readability: one font (Press Start 2P), phone text at least 11 to 12 px at 1080p, canvas text at least 8 units.
 - Pace: one new system per match through the tutorial; one urgent house event at a time.
 
-## Now
+## Now (2026-12-24)
 
-- Theme art pass (Codex): finish 16-BIT and RPG, add GRITTY, MODERN, HALLOWEEN. See `ASSETS.md`.
-- Theme picker in the menu, with per-theme asset folders and fallback to the previous theme.
-- Wire the art that loads but is not drawn yet: TV set, burglars, car on the lift, pizza driver, lawn statue, top-down TV sprites, weapon icons.
-- Show-readiness review, then a gameplay wave: minigames for repetitive tasks, more interactions with the family and Simba.
+- Couch Royale add-ons, each in its own script that the game can run without: `music.js` (soundtrack and beat clock), `events.js` (match events and bosses), `pass.js` (Couch Pass, trophies, rivals league), `chores.js` (house minigames), `controls.js` (gamepad, touch, take-control upgrades), `app.js` with `sw.js` and `manifest.webmanifest` (install, offline, save codes).
+- Playtest pass by hand on a PC and on a real phone. Everything so far was tested with scripts and screenshots.
+- Codex is out of usage until 2026-12-27. Animation frames in `assets/classic/anim/` were made by script (`tools/art/classic_anim.py`) and can be redrawn by Codex later.
+
+Done since the last update: wide-screen side panels, live close-up camera, night time, animated characters in every theme, theme preview pictures, saving (cash, upgrades, unlocks, King meter), the match director that keeps fights coming, retuned win rates.
 
 ## Decisions (from Dan)
 
@@ -23,7 +24,10 @@ Plain list of where the game is going, in order. Update it when an item finishes
 - Quests: daily challenges, NPC quest givers in the lobby, collectibles (golden lambs), and real-life tie-ins (win without getting up, care for Simba mid-match, eat cookies, sell a car). First version is in.
 - Halloween theme: always available, unlocked like the others.
 - Lobby mouse: left-click shoots, right-click toggles the 3D view, middle-click emotes.
-- Default graphics theme: 16-BIT. Island is always green with a sand beach in every theme.
+- Default graphics theme: CLASSIC (changed 2026-11-20). Island is always green with a sand beach in every theme.
+- The TV view only changes with the VIEW button. It starts on the 2D map.
+- Win rate: about 25% when Steve is left alone, and relatively easy to win when the player is clicking. Tune with `startRun(true)` state, not a bare `newRun()`: the easy mode PLAY uses changes the damage.
+- The original joke text stays (a softer rewrite was tried and rolled back on 2026-11-26).
 
 ## Next: themes as "DLC"
 

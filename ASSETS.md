@@ -48,3 +48,9 @@ Status key: **replaced** = the mode has its own art and it is drawn. **loaded, n
 - TV set, burglars and car lift have files but are not drawn yet.
 - 3D people are still primitive boxes. 3D views were stretched; since this change they are cropped to the TV's shape instead.
 - Top-down TV game sprites and all new features (weapons, drops, pizza driver, statue) have no RPG art.
+
+## Classic cast and animation (2026-12-24)
+
+- The Classic people and Simba (`assets/classic/*.png`, 1.5 px per game unit) are used in every theme, so heights stay the same everywhere. A theme only changes the rooms and the island.
+- Animation frames: `assets/classic/anim/<clip>_<n>.png`, listed in `assets/classic/anim/index.json`. The game picks a clip in `animFor()` in `index.html` and falls back to the still sprite when a clip is missing.
+- Theme card pictures: `assets/ui/themes/<id>.png`, made by `tools/art/theme_previews.py` from each theme's own room.

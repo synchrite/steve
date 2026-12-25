@@ -325,9 +325,9 @@ body.solo .sidep #cuWrap{display:none!important}
  </div>
  </div>
 </div>
-<div id="help">TV: click enemies to shoot · click rustling bushes to spot sneaky players · click sparkles for rare guns · click cars to drive · click the ground to go there (far = jetpack wings).<br>
-House: ◀ ▶ to look around · stove, front door, lift, work board, machine, gate · GET UP to go AFK (costs a squad heart mid-match, free in breaks) · click the lift, work board, answering machine, front door, gate, burglars, or your wife.<br>
-Simba: drag-fling the lamb toy · click her for tug-of-war, to wiggle her off your lap, or to put her to sleep when she's tired · scrub drool off the TV.</div>
+<div id="help"><b>TV:</b> click enemies, loot, ziplines, the coaster, arcades and fishing spots. Keep clicking to help Steve. VIEW changes the camera, TAKE CONTROL lets you play yourself.<br>
+<b>House:</b> click a spot, or walk with A and D and press E. GET UP leaves the game (costs a squad heart mid-match, free in breaks).<br>
+<b>Simba:</b> fling the lamb, click her to play, scrub her drool off the TV.<br><b>Phone:</b> hover or tap the phone beside the TV.</div>
 <div id="rcolTpl"></div>
 <div id="menu"><h2>PAUSED</h2><button class="go" onclick="closeMenu()">▶ RESUME</button><button id="mGfx" onclick="closeMenu();openThemes()"></button><button id="mDev" onclick="toggleDev()"></button><button id="mSnd" onclick="$('mute').click();menuLabels()"></button><button onclick="const h=$('menuSnd');h.style.display=h.style.display==='block'?'none':'block'">🔊 SOUND OPTIONS</button><div id="menuSnd"><label>MASTER<input type="range" min="0" max="1" step=".05" oninput="setVol('m',this.value)"></label><label>MUSIC<input type="range" min="0" max="1" step=".05" oninput="setVol('mu',this.value)"></label><label>EFFECTS<input type="range" min="0" max="1" step=".05" oninput="setVol('fx',this.value)"></label></div><button onclick="toggleFS()">⛶ FULL SCREEN</button><button id="mPz" onclick="UI.pz=!UI.pz;if(!UI.pz)unzoomPhone();saveUI();menuLabels()"></button><button id="mLock" onclick="toggleUnlock()"></button><button onclick="resetUI()">↺ RESET LAYOUT</button><button onclick="openTips()">? HOW TO PLAY</button><div id="menuHelp"></div><button onclick="if(confirm('Start over? This run will be lost.'))location.reload()">↺ NEW GAME</button></div>
 <div id="ishop"></div><div id="deck"></div><div id="themes"></div><div id="rot">↻<br>Turn your phone sideways<br>to play</div>
@@ -1573,7 +1573,7 @@ function tvClick(bx,by){if(lobbyClick(bx,by,0))return;
   let w3=M.view3d&&useX()&&X3D.pick?X3D.pick((bx-TX)/TW,(by-TY)/TH):null;
   if(w3){let bd=13;for(const q of [...M.enemies.filter(e=>e.hidden),...M.chests.filter(c=>!c.open),...M.rares.filter(r=>!r.taken),...(M.drops||[]),...(M.kits||[]),...(M.arcades||[]).filter(a=>!a.used),...(M.fishSpots||[]),...(M.glambs||[]).filter(g=>!g.taken),...(M.vends||[]).filter(v=>!v.used),...(M.coaster?[M.coaster]:[])]){const c=X3D.project(q.x,q.y,2);if(!c)continue;const d=Math.hypot(TX+c.x*TW-bx,TY+c.y*TH-by);if(d<bd){bd=d;w3={x:q.x,y:q.y};}}}
   if(!M.view3d||w3){const w=w3||S2W(bx,by),me=M.squad[0],near=(arr,r)=>(arr||[]).filter(q=>Math.hypot(q.x-w.x,q.y-w.y)<r).sort((a,c)=>Math.hypot(a.x-w.x,a.y-w.y)-Math.hypot(c.x-w.x,c.y-w.y))[0];
-   const e=near(M.enemies.filter(q=>!q.hidden),12);if(e){M.focus=e;M.way=null;M.manualT=0;M.fx.push({t:'ping',x1:e.x,y1:e.y,life:.6});if(M.lastFocus!==e){M.lastFocus=e;if(M.t-(M.saidT||-99)>7){M.saidT=M.t;feed('Steve: going after '+e.name,'#9fe07f');}}}
+   const e=near(M.enemies.filter(q=>!q.hidden),12);if(e){run.clk=(run.clk||0)+1;M.focus=e;M.way=null;M.manualT=0;M.fx.push({t:'ping',x1:e.x,y1:e.y,life:.6});if(M.lastFocus!==e){M.lastFocus=e;if(M.t-(M.saidT||-99)>7){M.saidT=M.t;feed('Steve: going after '+e.name,'#9fe07f');}}}
    else{const hid=near(M.enemies.filter(q=>q.hidden),10);if(hid){hid.hidden=false;run.spots++;qp('spot');big('SPOTTED!','#ffd25a',1.2);addFun(3);M.focus=hid;}
     else{const c=near(M.chests.filter(q=>!q.open),10)||near(M.rares.filter(q=>!q.taken),10)||near(M.drops,10)||near((M.glambs||[]).filter(q=>!q.taken),10)||near(M.vends&&M.vends.filter(q=>!q.used),10)||near(M.kits,10);
      const ar=near((M.arcades||[]).filter(q=>!q.used),10),fs=near(M.fishSpots,10),co=M.coaster&&Math.hypot(M.coaster.x-w.x,M.coaster.y-w.y)<M.coaster.r+8?M.coaster:null,zp=(M.zips||[]).find(z=>Math.hypot(z.x1-w.x,z.y1-w.y)<10||Math.hypot(z.x2-w.x,z.y2-w.y)<10);
@@ -2057,7 +2057,7 @@ function drawFloor(){
   const k=run.kid,kx=Math.round(k.x),ky=k.st==='xbox'?FLOOR-8:FLOOR;if(k.st==='xbox'){R(kx+4,ky-8,3,2,'#222');}if(!art('kid',kx+2,ky)){R(kx,FLOOR-12,5,7,'#e8c33a');R(kx,FLOOR-17,5,5,'#e8b890');R(kx,FLOOR-18,5,2,'#e0c070');R(kx,FLOOR-5,2,5,'#333');R(kx+3,FLOOR-5,2,5,'#333');}
   const x=Math.round(run.steve.x);
   if(run.bath){}
-  else if(x===SPOT.couch&&!run.afk&&art('steve_couch',x,GFX==='classic'?210:214)){}
+  else if(x===SPOT.couch&&!run.afk&&art('steve_couch',x,210)){}
   else if(x===SPOT.couch&&!run.afk){R(x-4,201,10,12,'#55613a');R(x-2,203,3,3,'#7a8250');R(x-3,193,9,9,'#d9a880');R(x-3,192,9,3,'#5a3e28');R(x+2,196,1,1,'#111');R(x+5,208,8,4,'#222');
    if(view||run.call&&run.call.live){R(x+6,198,3,5,'#222');R(x+7,199,1,3,'#7ac4ff');}}
   else if(!art('steve_walk',x,FLOOR,run.steve.target!=null&&run.steve.target<x))guy(x-3,FLOOR-12,'#55613a',{walk:run.steve.target!=null,t,camo:true,skin:'#d9a880'});
@@ -2071,7 +2071,7 @@ function drawFloor(){
     for(let i=0;i<16;i++){const sx=478+hash(i+3)*230,sy=HY-8+hash(i+41)*36;if(Math.floor(t*2+i)%7)R(sx,sy,1,1,`rgba(255,255,230,${.8*kk})`);}R(628,HY-4,8,8,`rgba(255,248,210,${kk})`);R(631,HY-5,6,7,`rgba(30,40,90,${.75*kk})`);
     const bz=Math.floor(t*9)%23?1:.35;b.fillStyle=`rgba(255,90,90,${.16*kk*bz})`;b.fillRect(533,HY-1,76,24);
     R(700,HY+22,2,FLOOR-HY-22,'#4a4e58');R(692,HY+20,10,3,'#4a4e58');b.fillStyle=`rgba(255,226,140,${.28*kk})`;b.beginPath();b.moveTo(692,HY+23);b.lineTo(702,HY+23);b.lineTo(714,FLOOR);b.lineTo(680,FLOOR);b.fill();
-    for(const wx of [[38,154,25,22],[164,164,24,18]]){b.fillStyle=`rgba(10,16,60,${.7*kk})`;b.fillRect(...wx);R(wx[0]+5,wx[1]+5,1,1,'#fff');R(wx[0]+16,wx[1]+9,1,1,'#fff');}}}
+    for(const wx of [[40,162,26,20],[164,164,24,18],[236,175,14,16]]){b.fillStyle=`rgba(10,16,60,${.7*kk})`;b.fillRect(...wx);R(wx[0]+5,wx[1]+5,1,1,'#fff');R(wx[0]+16,wx[1]+9,1,1,'#fff');}}}
   {const h=hourNow(),k=h>=22||h<5?.3:h>=19?(h-19)/3*.45:h<7?(7-h)/2*.3:0;if(k>0){b.fillStyle=`rgba(10,10,40,${k})`;b.fillRect(-40,HY-12,HWW+80,FLOOR-HY+18);}}
  }
  b.restore();
@@ -2153,7 +2153,7 @@ function cuLive(f){const s=run.simba,X={steve:run.steve.x,wife:run.wife.x+3,kid:
 function drawCU(){
  const t=performance.now()/1000,f=cuFocus();
  const key=f.k+'|'+f.t+'|'+(run?JSON.stringify(run.deter)+run.up.train:'');if(key!==cuKey){cuKey=key;renderCU(f);}
- if(run&&GFX==='classic'){if($('cuWrap').offsetParent&&cuLive(f))return;}
+ if(run&&$('cuWrap').offsetParent&&cuLive(f))return;
  
  {const K=HI()?2:1;if(CU.width!==160*K){CU.width=160*K;CU.height=110*K;}cx.setTransform(K,0,0,K,0,0);}
  cuBgOn=false;cx.imageSmoothingEnabled=false;Q(0,0,160,110,'#000');
@@ -2548,11 +2548,13 @@ function animFor(n,mv){const w=run&&run.wife,k=run&&run.kid;
  if(n==='simba_sleep')return ['simba_sleep',.8];
  if(n==='steve_couch'){if(run&&run.phase==='match'&&M&&M.ended&&M.win&&animReady('steve_couch_win'))return ['steve_couch_win',1];if((view||document.body.classList.contains('phoneUp')||run&&run.call&&run.call.live)&&animReady('steve_couch_phone'))return ['steve_couch_phone',1];return inMatch()?['steve_couch',ENG()>.4?7:3]:['steve_couch',.8];}
  if(n==='burglar_short')return ['burglar_short_walk',6];if(n==='burglar_tall')return ['burglar_tall_walk',6];if(n==='pizza_driver')return mv?['pizza_driver_walk',8]:null;return null;}
-function art(n,x,y,flip){if(GFX!=='16'&&GFX!=='classic')return false;let im=ART[n];
- if(GFX==='classic'&&im){const now=performance.now()/1000,S=ANIMST[n]||(ANIMST[n]={x,t:now,mvT:-9,dir:1,sp:0});const dx=x-S.x;if(Math.abs(dx)>.01){const el=Math.max(.008,now-S.t);S.sp=S.sp*.7+Math.abs(dx)/el*.3;S.dir=dx<0?-1:1;S.mvT=now;S.x=x;S.t=now;}
-  const mv=now-S.mvT<.18?Math.max(1,S.sp):0;if(flip===undefined&&['wife','kid','pizza_driver'].includes(n)&&(mv||S.mvT>0))flip=S.dir<0;
+// every theme uses the same Classic cast, so people keep their size and look; a theme changes the rooms around them
+const CAST={};['burglar_short','burglar_tall','kid','lamb_toy','pizza_driver','pizza_driver_fall','simba_lap','simba_sit','simba_sleep','simba_stand','steve_couch','steve_walk','wife'].forEach(n=>{const im=new Image();im.onload=()=>{CAST[n]=im;};im.src='assets/classic/'+n+'.png';});
+function art(n,x,y,flip){let im=CAST[n];if(!im&&GFX!=='16'&&GFX!=='classic')return false;im=im||ART[n];
+ if(im){const now=performance.now()/1000,S=ANIMST[n]||(ANIMST[n]={x,t:now,mvT:-9,dir:1,sp:0});const dx=x-S.x;if(Math.abs(dx)>.01){const el=Math.max(.008,now-S.t);S.sp=S.sp*.7+Math.abs(dx)/el*.3;S.dir=dx<0?-1:1;S.mvT=now;S.x=x;S.t=now;}
+  const mv=now-S.mvT<.18?Math.max(1,S.sp):0;if(flip===undefined&&['wife','kid','pizza_driver','pizza_driver_fall','burglar_short','burglar_tall'].includes(n)&&(mv||S.mvT>0))flip=S.dir<0;
   const c=animFor(n,mv);if(c&&animReady(c[0]))im=ANIM[c[0]][Math.floor(now*c[1])%ANIM[c[0]].length];else if(mv&&n!=='steve_couch')y-=Math.floor(now*8)%2;}
- if(!im)return false;const ppu=GFX==='classic'?1.5:2,w=im.naturalWidth/ppu,h=im.naturalHeight/ppu;b.save();if(flip){b.translate(x,0);b.scale(-1,1);b.drawImage(im,-w/2,y-h,w,h);}else b.drawImage(im,x-w/2,y-h,w,h);b.restore();return true;}
+ if(!im)return false;const ppu=CAST[n]?1.5:2,w=im.naturalWidth/ppu,h=im.naturalHeight/ppu;b.save();if(flip){b.translate(x,0);b.scale(-1,1);b.drawImage(im,-w/2,y-h,w,h);}else b.drawImage(im,x-w/2,y-h,w,h);b.restore();return true;}
 function clipNow(){return {y0:HY-12};}
 function flushArt(){const k=SC/2;for(const a of ART_Q){if(a.raw){ctx.imageSmoothingEnabled=false;ctx.drawImage(a.im,a.x*SC,a.y*SC,a.w*SC,a.h*SC);continue;}const w=a.im.naturalWidth*k,h=a.im.naturalHeight*k,px=a.x*SC,py=a.y*SC;ctx.save();ctx.beginPath();ctx.rect(0,a.clip.y0*SC,cv.width,CH);ctx.clip();if(a.flip){ctx.translate(Math.round(px),0);ctx.scale(-1,1);ctx.drawImage(a.im,Math.round(-w/2),Math.round(py-h),w,h);}else ctx.drawImage(a.im,Math.round(px-w/2),Math.round(py-h),w,h);ctx.restore();}ART_Q.length=0;}
 
@@ -2645,7 +2647,8 @@ function drawHUD(){
   if(M.view3d&&M.view3d.e)M.fx.forEach(f=>{if(f.t==='txt'&&f.in3d){const r=e3dRect(M.view3d);txt(f.s,(r.x+r.w/2)*SC,(r.y-8-(.5-f.life)*16)*SC,'#fff36a',10,'center');}});
   if(M.phase==='bus')txt('BATTLE BUS · dropping at '+M.target.name,L+W2/2,T+H2-16,'#fff',8,'center');
   if(M.spect)txt('SPECTATING · '+(M.spect.k?M.spect.k.name:''),L+W2/2,T+H2-20,'#ff9a7a',9,'center');
-  if(M.phase==='play'&&!M.ended&&!M.spect){if(run.simba.st==='gamer')txt('SIMBA IS IN YOUR SQUAD',L+W2/2,T+H2/2+40,'#ffb060',10,'center');else if(hands()<.3)txt('STEVE IS AFK',L+W2/2,T+H2/2+40,'#ff8b8b',11,'center');}
+  if(M.phase==='play'&&!M.ended&&!M.spect){if((run.clk||0)<6&&(run.unl||0)<2&&!M.view3d&&!M.mini){const m0=M.squad[0],e0=M.enemies.filter(e=>!e.hidden).sort((a,c)=>dist(a,m0)-dist(c,m0))[0];if(e0){const p0=W2S(e0.x,e0.y);if(inTV(p0.x,p0.y)&&p0.y>TY+24)txt('👇 CLICK!',p0.x*SC,(p0.y-13)*SC-Math.abs(Math.sin(performance.now()/180))*14,'#fff36a',10,'center');}}
+   if(run.simba.st==='gamer'){}else if(hands()<.3)txt('STEVE IS AFK',L+W2/2,T+H2/2+40,'#ff8b8b',11,'center');}
   if(M.phase==='bus'&&!M.ended)btn('🪂 JUMP NOW (SPACE)',L+W2/2-110,T+H2*.62,220,30,'#2f8f50',manualJump);
   if(['bus','glide','play'].includes(M.phase)&&!M.ended&&!M.fps)btn('👁 VIEW: '+VIEWS.find(v=>v[0]===viewMode())[1],L+W2-470,T+H2-32,150,24,'#2a6ab0',cycleView);
   if(M.phase==='play'&&!M.ended&&!M.spect&&!M.fps&&hands()>=.3)btn('🎮 TAKE CONTROL',L+W2-314,T+H2-32,172,24,'#7a3ab0',()=>{enterFPS();});
@@ -2653,7 +2656,7 @@ function drawHUD(){
   txt(`💎 ${LOCK.bux}`,L+W2-10,T+22,'#7fe8ff',9,'right');
   if(M.phase==='play'){if(M.wpn)txt(M.wpn.n+' ×'+M.wpn.ammo,L+W2/2,T+62,M.wpn.c,7,'center');if(M.mats)txt('🪵'+M.mats,L+W2-10-60*TXK,T+22,'#d8b080',8,'right');
    if(M.combo>1){const pulse=1+.25*Math.max(0,M.comboT-1.1)*4;txt(`x${M.combo} COMBO`,L+W2-12,T+H2-146,M.combo>=20?'#ff7ae0':M.combo>=10?'#7fe8ff':'#fff',Math.round(10*pulse),'right');}
-   if(M.buxPop&&M.buxPop.t>0)txt(`+${M.buxPop.n} 💎`,L+W2-10,T+40+(1.2-M.buxPop.t)*-10,'#7fe8ff',8,'right');}
+   if(M.buxPop&&M.buxPop.t>0)txt(`+${M.buxPop.n} 💎`,L+W2-250,T+26+(1.2-M.buxPop.t)*-10,'#7fe8ff',8,'right');}
   if(M.ended&&!M.power)txt(M.win?'#1 COUCH CROWN!':`ELIMINATED · #${M.place}`,L+W2/2,T+H2/2,M.win?'#ffd25a':'#ff7070',18,'center');}
  M.feed.slice(-4).forEach((f,i)=>txt(f.t,L+W2-10,T+(M.phase==='lobby'?100:36+16*TXK)+i*11*TXK,f.c,7,'right'));
  M.msgs.forEach((m,i)=>txt(m.t,L+W2/2,T+H2/2-20+i*20*TXK,m.c,12,'center'));
@@ -2703,7 +2706,7 @@ function drawHUD(){
   const w=Math.max(...lines.map(l=>ctx.measureText(l).width))+F*1.2,h=lines.length*LH+F*.6;let bx=clamp(x-w/2,4,cv.width-4-w),by=Math.max(4,y-h-10);for(const r of BB)if(bx<r.x+r.w&&bx+w>r.x&&by<r.y+r.h&&by+h>r.y)by=r.y-h-8;BB.push({x:bx,y:by,w,h});
   ctx.fillStyle='#000';ctx.fillRect(bx-2,by-2,w+4,h+4);ctx.fillStyle=fill;ctx.fillRect(bx,by,w,h);ctx.beginPath();ctx.moveTo(clamp(x,bx+8,bx+w-8)-6,by+h);ctx.lineTo(clamp(x,bx+8,bx+w-8)+(tail||0),by+h+10);ctx.lineTo(clamp(x,bx+8,bx+w-8)+6,by+h);ctx.fill();
   ctx.fillStyle=ink;ctx.textAlign='left';lines.forEach((l,i)=>ctx.fillText(l,bx+F*.6,by+F*.3+F+i*LH));};
- if(run.say)bubble(run.say.t,HX(run.steve.x),HY2(run.steve.x,run.steve.x===SPOT.couch&&!run.afk?(GFX==='classic'?180:190):(GFX==='classic'?FLOOR-46:FLOOR-16)),'#ffffff','#111',0);
+ if(run.say)bubble(run.say.t,HX(run.steve.x),HY2(run.steve.x,run.steve.x===SPOT.couch&&!run.afk?180:FLOOR-46),'#ffffff','#111',0);
  if(run.voice){const v=run.voice;bubble((v.phone?'📞 ':'🎧 ')+v.who+': '+v.t,v.phone?HX(run.steve.x+10):HX(101),v.phone?HY2(run.steve.x,run.steve.x===SPOT.couch?186:FLOOR-20):174*SC,v.who==='Mom'?'#e8d0ff':v.who==='Dan'?'#c8f0d8':v.phone?'#d8e8ff':'#ffe0c8','#111',8);}
  
  if(run.pops){run.pops.forEach(q=>{q.life-=1/60;const yy=(TY+TH+7)*SC-6-(1.3-q.life)*36;txt(q.t,q.x,q.x===480?TY*SC+30+(1.3-q.life)*20:yy,q.c,9,'center');});run.pops=run.pops.filter(q=>q.life>0);}
@@ -2711,7 +2714,7 @@ function drawHUD(){
  }
 
 // ================= frame / input =================
-function draw(){if(M&&M.fps)try{fpsDraw();}catch(e){console.warn(e);}const BK=GFX==='classic'?3:2;if(B.width!==VW*BK){B.width=VW*BK;B.height=BH*BK;}b.setTransform(BK,0,0,BK,0,0);b.imageSmoothingEnabled=false;drawHouse();drawTV();if(run)drawPanel();ctx.imageSmoothingEnabled=false;ctx.drawImage(B,0,0,cv.width,CH);flushArt();if(run)drawHUD();cuRot+=1/60;drawCU();}
+function draw(){if(M&&M.fps)try{fpsDraw();}catch(e){console.warn(e);}const BK=3;if(B.width!==VW*BK){B.width=VW*BK;B.height=BH*BK;}b.setTransform(BK,0,0,BK,0,0);b.imageSmoothingEnabled=false;drawHouse();drawTV();if(run)drawPanel();ctx.imageSmoothingEnabled=false;ctx.drawImage(B,0,0,cv.width,CH);flushArt();if(run)drawHUD();cuRot+=1/60;drawCU();}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{if(mode==='play'){for(let i=0;i<(window.DEVSPD||1);i++)update(dt);}draw();if(phoneDirty){renderPhone();phoneDirty=false;}phoneTick();}catch(e){const el=$('err');el.style.display='block';el.textContent='Something broke: '+e.message+'\n'+(e.stack||'').split('\n').slice(0,3).join('\n')+'\nSend this to Claude.';}requestAnimationFrame(loop);}
 function pos(e){const R=cv.getBoundingClientRect(),rot=document.body.classList.contains('rot'),r=rot?{width:R.height,height:R.width}:R,cx=rot?e.clientY-R.top:e.clientX-R.left,cy=rot?R.right-e.clientX:e.clientY-R.top,k=Math.min(r.width/cv.width,r.height/CH),ox=(r.width-cv.width*k)/2,oy=(r.height-CH*k)/2;const x=(cx-ox)/k,y=(cy-oy)/k;return {x,y,bx:x/SC,by:y/SC};}
 const inTV=(x,y)=>x>=TX&&x<=TX+TW&&y>=TY&&y<=TY+TH;
@@ -2839,18 +2842,18 @@ window.cycleRinger=()=>{if(!run)return;run.ringer={ring:'vibrate',vibrate:'silen
 document.querySelectorAll('#tabs button').forEach(bt=>bt.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===bt));['phone','cuWrap'].forEach(id=>$(id).classList.toggle('on',id===bt.dataset.t));});
 // Content is UI-only; game actions continue to use the existing handlers.
 const TIP_CARDS=[
- ['tv','TV game and tapping','Tap enemies to shoot, the ground to move, bushes to spot hidden players and sparkles for loot. READY starts the next match; breaks give you time for the house.'],
- ['combos','Combos and weapons','Keep landing hits to build combos. Pick up weapon drops and try their different firing styles. Watch the TV HUD for your current weapon and squad health.'],
- ['pickaxe','Pickaxe','Fast TV taps build combos that can send Steve to a nearby building with his pickaxe. Smashing buildings earns materials and bux. An equipped shop pickaxe hits harder.'],
- ['shop','Item shop','Open ITEMS from the TV lobby. Spend earned bux on skins, gliders, wraps, emotes and pickaxes. Owned items can be equipped without buying them again.'],
- ['phone','Phone and replies','Texts and calls can wait until the break between matches. Open a message and tap words to build a reply, then SEND. Contacts, calls, inbox and conversation history share this device.'],
- ['pizza','Pizza and pranks','Order from Tony’s Pizza on the phone when you have enough cash. Someone must answer the front door. The Movie Night skill and a VCR unlock a door prank; the Big Finale also uses firecrackers.'],
- ['skills','Skills and strain','Jobs and wins earn skill points. Open SKILLS on the phone to unlock tiers and favors. Demanding too many favors raises strain and can put family members on strike.'],
- ['bills','Bills','The phone shows the bill amount and countdown. Keep enough cash to pay; unpaid bills can turn the internet off. Use PAY on the phone when service is cut.'],
- ['simba','Simba and the lamb','Drag and fling the lamb for Simba. Tap her for tug, to wiggle her off your lap or to help her sleep when tired. Hold and scrub drool off the TV.'],
- ['house','House and deliveries','Use the house arrows to look around. Tap the stove, door, lift, work board and gate to interact. Watch CCTV for visitors and deliveries. Getting up mid-match costs a squad heart.'],
- ['stats','Stats deck','Open STATS for relationships and today’s progress. The stats deck’s hi-fi, music player, docked phone and handheld offer more ways to inspect your afternoon.'],
- ['graphics','Graphics modes','Choose CLASSIC or RPG from MENU. CLASSIC keeps the original phone; RPG adds the green-screen STEVE PAD. Both modes use the same controls and game rules.']
+ ['tv','Couch Royale','The match plays itself. Click an enemy to make it Steve\'s target, and keep clicking to help: every click makes him tougher and sharper for a few seconds. Left alone he wins about one match in four. With your help he wins most of them.'],
+ ['combos','Combos and weapons','Fast clicks build a combo that pays bux and sets off special moves. Weapons fall from the sky and out of players: shotgun, sniper, laser, bubble bow and more. Quick elims in a row pay extra.'],
+ ['pickaxe','Loot and places','Click a chest, a med kit, a shield can, a zipline, the roller coaster, an arcade cabinet or a fishing spot to send Steve there. When nobody is around he swings his pickaxe at the nearest building.'],
+ ['shop','Shop, items and Couch Pass','SHOP sells upgrades for the house that arrive at the door. ITEMS sells looks for bux. The COUCH PASS fills up as you play and every reward in it is free.'],
+ ['phone','The phone','Move the mouse over the phone beside the TV, or tap it. Click words to build a reply, then SEND. A match keeps going while you type, Steve just plays a little worse. Move away or click outside to put it down.'],
+ ['pizza','Pizza and pranks','Order from Tony\'s Pizza on the phone. Someone has to answer the door. The Movie Night skill and a VCR set up a prank at the front door, and the Big Finale adds firecrackers.'],
+ ['skills','Skills and strain','Jobs, chores and wins earn skill points. Spend them in SKILLS on the phone. Asking too much of anyone raises their strain, and at the top of the bar they go on strike for a while.'],
+ ['bills','Bills and hustles','Bills come every few minutes once they unlock. No money means no internet and no matches. Sell cars, finish jobs, answer clients and try the HUSTLES page.'],
+ ['simba','Simba','Fling the lamb for her, click her for tug-of-war, and see to what her bubble asks for. She will climb on your lap. If she grabs a controller she joins your squad. Scrub her drool off the TV for better aim.'],
+ ['house','Around the house','The whole house is always on screen. Click a spot, or walk Steve with A and D and press E. The panel beside the game lists what needs doing right now. Getting up in the middle of a match costs a squad heart; breaks are free.'],
+ ['stats','The bars on top','AIM, FUN, the LOT and your girlfriend\'s mood. Click them to open the stats deck with everything else. If FUN or the LOT runs out, the day is over.'],
+ ['graphics','Views and controls','VIEW on the TV switches between the 2D map, 3D and cinema cuts. TAKE CONTROL lets you play yourself: WASD to move, mouse to aim and shoot, Space to jump, F for a cardboard wall, G for a grenade, Esc to hand it back. A gamepad works too.']
 ];
 const tipsPage=document.createElement('section');tipsPage.id='tipsPage';tipsPage.hidden=true;tipsPage.setAttribute('role','dialog');tipsPage.setAttribute('aria-modal','true');tipsPage.setAttribute('aria-label','How to play');document.body.appendChild(tipsPage);
 const tipsBtn=document.createElement('button');tipsBtn.id='tipsBtn';tipsBtn.className='colbtn';$('menuBtn').after(tipsBtn);
