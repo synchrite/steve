@@ -304,6 +304,15 @@ body.gfx-rpg #phone button:hover{background:#e0e6cb!important}body.gfx-rpg #phon
 .sidep .nx{font-size:14px;color:#fff;margin:4px 0 6px}.sidep .gr{display:grid;grid-template-columns:1fr auto;gap:4px 12px}.sidep .gr b{color:#ffd25a;font-weight:normal;text-align:right}
 .sidep #cu{height:auto!important;width:100%!important;max-width:none!important}.sidep #cuTitle{font-size:11px!important;margin-bottom:6px;cursor:default}.sidep #cuBtns:empty{display:none!important}.sidep #cuBtns button{font-size:11px!important;margin-top:6px}
 body.solo .sidep #cuWrap{display:none!important}
+#pocketBtn{display:none;position:fixed;right:8px;bottom:8px;z-index:29;width:60px;height:60px;font:inherit;font-size:24px;background:#2f8f50;color:#fff;border:3px solid #000;box-shadow:3px 3px 0 #000;padding:0;cursor:pointer}
+#pocketBtn i{position:absolute;top:-9px;left:-9px;font-style:normal;font-size:12px;background:#e23b3b;border:2px solid #000;padding:3px 6px}
+body.pocket #stage{overflow:hidden!important;align-items:flex-start!important;align-self:flex-start}
+body.pocket .sidep{display:none!important}
+body.pocket #topbar{height:32px;padding:2px 6px;gap:4px}body.pocket #topbar button{padding:5px 7px!important;font-size:9px!important}body.pocket #fsBtn{font-size:0!important}body.pocket #fsBtn::after{content:'⛶';font-size:13px}
+body.pocket #meters .mv,body.pocket #tbClock{display:none}body.pocket #meters{gap:7px}body.pocket #meters .mt{font-size:8px}body.pocket #meters u{width:26px;height:8px}
+body.pocket #notes{grid-template-rows:20px;padding:2px 6px;gap:0 4px}body.pocket #notes .nt{font-size:9px;padding:0 6px}body.pocket #notes .nt:nth-child(n+2){display:none}body.pocket #notes .tk-log{grid-row:1;font-size:8px;padding:0 6px}
+body.pocket #phoneIcon{top:10%;left:auto;right:4px;width:34px}body.pocket.phoneUp #rcol{top:4px;height:calc(100dvh - 8px);width:min(520px,80vw)}
+body.pocket #unlock .uc{font-size:12px;padding:12px 16px;max-height:92%;overflow:auto}body.pocket #game{height:auto!important;padding:2px!important;align-items:flex-start!important}
 #ov p{font-size:17px!important;line-height:1.75!important}#ov h2{font-size:30px!important}#ov button.big{font-size:22px!important;padding:14px 26px!important}
 #topbar,#topbar *{font-family:"Press Start 2P",monospace}#topbar #ticker{font-size:11px!important}
 </style></head><body>
@@ -1519,7 +1528,7 @@ function updateBR(dt){
  if(!M.view3d&&target&&M.t-M.last3d>7&&Math.random()<dt*.8){M.view3d={e:target,t:0};M.last3d=M.t;}
  if(M.view3d&&M.view3d.air&&target){M.view3d.e=target;M.view3d.air=false;}
  if(M.view3d){const v=M.view3d;v.t+=dt;const lim=v.keep?1e9:v.replay?3.2:v.air?3:v.act?5:v.scope?2:7;if(v.t>lim||(v.e&&!v.replay&&!M.enemies.includes(v.e))||me.down||(v.act&&M.act&&M.act.done))M.view3d=null;}
- {const vm=viewMode();if(vm==='2d'||(M.manualT>0&&vm!=='3d'))M.view3d=null;else if(vm==='3d'&&!(M.view3d&&M.view3d.keep)&&!me.out)M.view3d={style:'high',p:me,t:0,keep:1};if(M.view3d&&M.view3d.keep)M.view3d.p=me;}
+ {const vm=viewMode();if(M.fps||vm==='2d'||(M.manualT>0&&vm!=='3d'))M.view3d=null;else if(vm==='3d'&&!(M.view3d&&M.view3d.keep)&&!me.out)M.view3d={style:'high',p:me,t:0,keep:1};if(M.view3d&&M.view3d.keep)M.view3d.p=me;}
  if(Math.random()<dt*.04&&M.mode!=='solo')feed('Mom: '+pick(MOMCHAT),'#c99ae8');
  if(Math.random()<dt*.035)feed('Steve: '+pick(['ok ok ok','he is one shot','I need shields','going up','this guy...','let\'s gooo','where is everybody','storm is coming','ugh, the dog']),'#9fe07f');
  if(Math.random()<dt*.025&&M.mode==='squad')feed(pick(['Taco: mark him! MARK HIM','Dano: steve ping the guy','Taco: why dont you ever mark stuff']),'#ffb27a'),later(1.5,()=>feed('Steve: nah, marking is for nerds','#9fe07f'));
@@ -2366,7 +2375,7 @@ function tri(a,b2,c,ua,ub,uc,A,lit,W,H,buf,fogCol,flash){
   const u=(w0*ua[0]*ia+w1*ub[0]*ib+w2*uc[0]*ic)*z,v=(w0*ua[1]*ia+w1*ub[1]*ib+w2*uc[1]*ic)*z;
   let col=flash?0xffffff:A.d[(Math.floor(v)&63)*64+(Math.floor(u)&63)];col=lit>1?mixC(col,0xffffff,lit-1):shadeC(col,lit);
   DEP[i]=z;buf[i]=ABGR(mixC(col,fogCol,Math.min(.9,z/34)));}}
-let X3DOK=false;import('./x3d.js?v=1225b').then(m=>{X3DOK=!!m.init();}).catch(e=>console.warn('3D engine unavailable',e));
+let X3DOK=false;import('./x3d.js?v=1225c').then(m=>{X3DOK=!!m.init();}).catch(e=>console.warn('3D engine unavailable',e));
 const tvEngine=()=>{try{return localStorage.getItem('steveTV')||'xbox';}catch(e){return 'xbox';}};
 const useX=()=>X3DOK&&tvEngine()!=='retro';
 const xState=()=>({M,mapC,GUNS});
@@ -2766,9 +2775,24 @@ let UI={pz:false,tips:false,free:{}};try{UI=Object.assign(UI,JSON.parse(localSto
 function saveUI(){try{localStorage.setItem('steveUI',JSON.stringify(UI));}catch(e){}}
 const isRot=()=>document.body.classList.contains('rot');
 const winH=()=>isRot()?innerWidth:innerHeight,winW=()=>isRot()?innerHeight:innerWidth;
+let pocketView='tv',pocketAuto='';
+window.pocketSwap=v=>{pocketView=v||(pocketView==='tv'?'house':'tv');scaleUI();pocketTick();};
+function pocketTick(){let b0=$('pocketBtn');const pk=document.body.classList.contains('pocket');if(!b0){b0=document.createElement('button');b0.id='pocketBtn';b0.onclick=()=>pocketSwap();document.body.appendChild(b0);}
+ b0.style.display=pk&&run&&mode==='play'&&!(M&&M.fps)&&!document.body.classList.contains('phoneUp')?'block':'none';if(!pk||!run)return;
+ // follow Steve: up and about shows the house, back on the couch or doing a task shows the TV
+ const want=run.task?'tv':(run.afk||run.steve.x!==SPOT.couch||run.steve.target!=null)?'house':'tv';if(want!==pocketAuto){pocketAuto=want;if(pocketView!==want){pocketView=want;scaleUI();}}
+ let n=0;if(run.door)n++;if(run.gate)n++;if(run.burglars&&run.burglars.st!=='flee')n++;if(run.dog&&run.dog.need)n++;if(run.pizza&&run.pizza.st==='door')n++;
+ const h=pocketView==='tv'?`🏠${n?` <i>${n}</i>`:''}`:'📺';if(b0._h!==h){b0._h=h;b0.innerHTML=h;}}
+setInterval(()=>{try{pocketTick();}catch(e){}},300);
 function scaleUI(){
  document.body.classList.toggle('rot',matchMedia('(orientation:portrait) and (pointer:coarse)').matches);
  const k=Math.max(.1,Math.min((winW()-18)/cv.width,(winH()-12-($('topbar')?$('topbar').offsetHeight:0)-($('notes')?$('notes').offsetHeight:0))/CH));
+ const pk=winH()<560&&winW()>winH(),st0=$('stage');document.body.classList.toggle('pocket',pk);
+ if(pk){// landscape phone: one thing at a time. The same canvas, showing only the TV or only the house.
+  const tv=pocketView==='tv',vis=(tv?151:204)*3,off=tv?0:138*3,av=winH()-($('topbar')?$('topbar').offsetHeight:0)-($('notes')?$('notes').offsetHeight:0)-4;
+  const kk=Math.max(.1,Math.min((winW()-6)/cv.width,av/vis));document.documentElement.style.setProperty('--ui',kk);st0.style.height=vis*kk+'px';cv.style.cssText=`width:${cv.width*kk}px!important;height:${CH*kk}px!important;max-width:none;flex:0 0 auto;margin-top:${-off*kk}px`;
+  document.documentElement.style.setProperty('--game-w',cv.width);fitTXK();return;}
+ if(st0.style.height){st0.style.height='';cv.style.cssText='';}
  document.documentElement.style.setProperty('--ui',k);
  document.documentElement.style.setProperty('--game-w',cv.width);
  fitTXK();
@@ -2946,10 +2970,10 @@ show(`<h2>STEVE'S DAY OFF</h2>
  <p style="color:#9aa0b0;font-size:11px"><button onclick="toggleDev();this.textContent=DEV()?'🛠 DEV MODE: ON':'🛠 DEV MODE: OFF'" style="font:inherit;background:#2a2f3e;color:#cfd3dd;border:2px solid #000;padding:4px 8px;cursor:pointer">🛠 DEV MODE: OFF</button> starts with every feature on, plus a test bar.</p>`);
 requestAnimationFrame(t=>{last=t;loop(t);});
 </script>
-<script src="music.js?v=1225b" onerror="console.warn('music.js missing')"></script>
-<script src="events.js?v=1225b" onerror="console.warn('events.js missing')"></script>
-<script src="pass.js?v=1225b" onerror="console.warn('pass.js missing')"></script>
-<script src="chores.js?v=1225b" onerror="console.warn('chores.js missing')"></script>
-<script src="controls.js?v=1225b" onerror="console.warn('controls.js missing')"></script>
-<script src="app.js?v=1225b" onerror="console.warn('app.js missing')"></script>
+<script src="music.js?v=1225c" onerror="console.warn('music.js missing')"></script>
+<script src="events.js?v=1225c" onerror="console.warn('events.js missing')"></script>
+<script src="pass.js?v=1225c" onerror="console.warn('pass.js missing')"></script>
+<script src="chores.js?v=1225c" onerror="console.warn('chores.js missing')"></script>
+<script src="controls.js?v=1225c" onerror="console.warn('controls.js missing')"></script>
+<script src="app.js?v=1225c" onerror="console.warn('app.js missing')"></script>
 </body></html>
