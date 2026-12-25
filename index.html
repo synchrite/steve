@@ -2375,7 +2375,7 @@ function tri(a,b2,c,ua,ub,uc,A,lit,W,H,buf,fogCol,flash){
   const u=(w0*ua[0]*ia+w1*ub[0]*ib+w2*uc[0]*ic)*z,v=(w0*ua[1]*ia+w1*ub[1]*ib+w2*uc[1]*ic)*z;
   let col=flash?0xffffff:A.d[(Math.floor(v)&63)*64+(Math.floor(u)&63)];col=lit>1?mixC(col,0xffffff,lit-1):shadeC(col,lit);
   DEP[i]=z;buf[i]=ABGR(mixC(col,fogCol,Math.min(.9,z/34)));}}
-let X3DOK=false;import('./x3d.js?v=1225c').then(m=>{X3DOK=!!m.init();}).catch(e=>console.warn('3D engine unavailable',e));
+let X3DOK=false;import('./x3d.js?v=1225d').then(m=>{X3DOK=!!m.init();}).catch(e=>console.warn('3D engine unavailable',e));
 const tvEngine=()=>{try{return localStorage.getItem('steveTV')||'xbox';}catch(e){return 'xbox';}};
 const useX=()=>X3DOK&&tvEngine()!=='retro';
 const xState=()=>({M,mapC,GUNS});
@@ -2970,10 +2970,11 @@ show(`<h2>STEVE'S DAY OFF</h2>
  <p style="color:#9aa0b0;font-size:11px"><button onclick="toggleDev();this.textContent=DEV()?'🛠 DEV MODE: ON':'🛠 DEV MODE: OFF'" style="font:inherit;background:#2a2f3e;color:#cfd3dd;border:2px solid #000;padding:4px 8px;cursor:pointer">🛠 DEV MODE: OFF</button> starts with every feature on, plus a test bar.</p>`);
 requestAnimationFrame(t=>{last=t;loop(t);});
 </script>
-<script src="music.js?v=1225c" onerror="console.warn('music.js missing')"></script>
-<script src="events.js?v=1225c" onerror="console.warn('events.js missing')"></script>
-<script src="pass.js?v=1225c" onerror="console.warn('pass.js missing')"></script>
-<script src="chores.js?v=1225c" onerror="console.warn('chores.js missing')"></script>
-<script src="controls.js?v=1225c" onerror="console.warn('controls.js missing')"></script>
-<script src="app.js?v=1225c" onerror="console.warn('app.js missing')"></script>
+<script src="music.js?v=1225d" onerror="console.warn('music.js missing')"></script>
+<script src="events.js?v=1225d" onerror="console.warn('events.js missing')"></script>
+<script src="pass.js?v=1225d" onerror="console.warn('pass.js missing')"></script>
+<script src="chores.js?v=1225d" onerror="console.warn('chores.js missing')"></script>
+<script src="controls.js?v=1225d" onerror="console.warn('controls.js missing')"></script>
+<script src="lobby.js?v=1225d" onerror="console.warn('lobby.js missing')"></script>
+<script src="app.js?v=1225d" onerror="console.warn('app.js missing')"></script>
 </body></html>
